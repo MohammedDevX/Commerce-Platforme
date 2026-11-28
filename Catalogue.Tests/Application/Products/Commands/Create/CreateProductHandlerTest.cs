@@ -27,7 +27,7 @@ namespace Catalogue.Tests.Application.Products.Commands.Create
         public async Task Should_Throw_Exception_If_Company_doesnt_Exists()
         {
             var companyId = Guid.NewGuid();
-            var command = new CreateProductCommand(companyId, "Razor");
+            var command = new CreateProductCommand(companyId, "Razor", "Description", Guid.NewGuid());
             _companyRepository
                 .Setup(c => c.ExistsAsync(companyId, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
@@ -42,7 +42,8 @@ namespace Catalogue.Tests.Application.Products.Commands.Create
         {
             var companyId = Guid.NewGuid();
             string companyName = "Razor";
-            var command = new CreateProductCommand(companyId, companyName);
+            var brandId = Guid.NewGuid();
+            var command = new CreateProductCommand(companyId, companyName, "Description", brandId);
 
             _companyRepository
                 .Setup(c => c.ExistsAsync(companyId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -50,7 +51,7 @@ namespace Catalogue.Tests.Application.Products.Commands.Create
             await _handler.Handle(command, CancellationToken.None);
 
             _productRepository
-                .Verify(p => p.Add(It.Is<Product>(p => p.CompanyId == companyId && p.Name == companyName)),
+                .Verify(p => p.Add(It.Is<Product>(p => p.CompanyId == companyId && p.Name == companyName && p.BrandId == brandId)),
                 Times.Once);
 
             _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);

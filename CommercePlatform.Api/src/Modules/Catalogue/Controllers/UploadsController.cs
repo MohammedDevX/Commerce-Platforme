@@ -16,14 +16,15 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
 
-        [HttpPost("/{¨ProductId}/images")]
+        [HttpPost("{id}/images")]
         public async Task<ActionResult> UploadImage(
+            Guid id,
             [FromForm] UploadImageRequestDto request,
             CancellationToken ct)
         {
             await using Stream content = request.File.OpenReadStream();
             AddProductImageCommand command = new(
-                request.ProductId,
+                id,
                 content, request.File.FileName,
                 request.File.ContentType,
                 request.File.Length

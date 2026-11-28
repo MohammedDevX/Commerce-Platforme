@@ -20,7 +20,7 @@ namespace Catalogue.Tests.Application.Products.Queries
         public async Task GetProductByIdHandler_Test()
         {
             var company = new Company("Razore");
-            var product = new Product(company.Id, "Razor Mouse");
+            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
             var dto = new ProductDetailsDto(product.Id, company.Id, product.Name, product.Status.ToString());
 
             var query = new GetProductByIdQuery(product.Id);

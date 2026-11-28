@@ -24,7 +24,7 @@ namespace Catalogue.Tests.Integration.Products.Commands
             await using var transaction = await context.Database.BeginTransactionAsync(ct);
 
             var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse");
+            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
             var command = new DesactivateProductCommand(product.Id);
             var handler = new DesactivateProductHandler(
                 new ProductRepository(context), 

@@ -12,7 +12,12 @@ namespace Catalogue.Infrastructure.Persistence.Storage
         public LocalFileStorage(IOptions<ImageStorageOptions> options)
         {
             _imageStorageOptions = options.Value;
-            Path.Combine(Directory.GetCurrentDirectory(), _imageStorageOptions.RootPath);
+            _UploadedFolderPath =  Path.Combine(
+                Directory.GetCurrentDirectory(),
+                _imageStorageOptions.RootPath
+                );
+
+            //Directory.CreateDirectory();
             Directory.CreateDirectory(_UploadedFolderPath!);
         }
 
@@ -21,13 +26,20 @@ namespace Catalogue.Infrastructure.Persistence.Storage
         public async Task SaveAsync(Stream content, string fileName, string fileKey, CancellationToken ct = default)
         {
             string uploadImagePath = Path.Combine(_UploadedFolderPath, fileKey);
+            var fullPath = Path.GetDirectoryName(uploadImagePath);
+
+            if (!string.IsNullOrWhiteSpace(fullPath))
+                Directory.CreateDirectory(fullPath);
+
             await using FileStream dest = new(uploadImagePath, FileMode.Create, FileAccess.Write);
             await content.CopyToAsync(dest, ct);
         }
 
-        public async Task DeleteAsync(string fileName)
+        public Task DeleteAsync(string fileName)
         {
+            return Task.CompletedTask;
             // Delete image from local
+            throw new NotImplementedException();
         }
     }
 }

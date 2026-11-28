@@ -22,5 +22,12 @@ namespace Catalogue.Infrastructure.Persistence.Repositories
         {
             return await _context.Products.Where(p => p.Id == productId).FirstOrDefaultAsync(ct);
         }
+
+        public Task<Product?> GetProductByIdWithImages(Guid id, CancellationToken ct)
+        {
+            return _context.Products
+                .Include(p => p.ProductImages)
+                .FirstOrDefaultAsync(p => p.Id == id);
+        }
     }
 }

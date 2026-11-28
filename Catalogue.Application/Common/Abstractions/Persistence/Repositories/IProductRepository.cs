@@ -6,5 +6,6 @@ namespace Catalogue.Application.Common.Abstractions.Persistence.Repositories
     {
         public Task<Product?> GetProductByIdAsync(Guid productId, CancellationToken ct);
         public void Add(Product product);
+        public Task<Product?> GetProductByIdWithImages(Guid id, CancellationToken ct);
     }
 }

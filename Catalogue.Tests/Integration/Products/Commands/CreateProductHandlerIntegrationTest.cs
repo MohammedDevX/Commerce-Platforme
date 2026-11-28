@@ -37,7 +37,8 @@ namespace Catalogue.Tests.Integration.Products.Commands
             string companyName = "Razor";
             string productName = "Razor-Mouse 101";
             var company = new Company(companyName);
-            CreateProductCommand command = new(company.Id, productName);
+            var brandId = Guid.NewGuid();
+            CreateProductCommand command = new(company.Id, productName, "Description", brandId);
 
             context.Companies.Add(company);
             await context.SaveChangesAsync(ct);
@@ -71,7 +72,7 @@ namespace Catalogue.Tests.Integration.Products.Commands
 
             string productName = "Razor-Mouse 101";
             Guid companyId = Guid.NewGuid();
-            CreateProductCommand command = new(companyId, productName);
+            CreateProductCommand command = new(companyId, productName, "Description", Guid.NewGuid());
 
             await Assert.ThrowsAsync<NotFoundException>(() => hander.Handle(command, ct));
 

@@ -24,7 +24,7 @@ namespace Catalogue.Application.Companies.Queries.GetCompanies
             var result = await _companyQueries.GetCompaniesAsync(query.pageSize, query.pageNumber, ct);
             var totalCount = await _companyQueries.GetTotalAsync(ct);
 
-            return new PageResult<CompanyListItemDto>(result, query.pageNumber, totalCount, query.pageSize);
+            return new PageResult<CompanyListItemDto>(result, totalCount, query.pageNumber, query.pageSize);
         }
     }
 }

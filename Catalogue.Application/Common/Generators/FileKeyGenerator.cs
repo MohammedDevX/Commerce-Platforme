@@ -2,10 +2,10 @@
 {
     internal class FileKeyGenerator
     {
-        public static string Generate(Guid producId, string fileName)
+        public static string Generate(Guid productId, string fileName)
         {
             string uploadedFileExtension = Path.GetExtension(fileName);
-            string fileKey = Path.Combine($@"product/{producId}/{Guid.NewGuid()}{uploadedFileExtension}");
+            string fileKey = Path.Combine($@"product/{productId}/{Guid.NewGuid()}{uploadedFileExtension}");
             return fileKey;
         }
     }

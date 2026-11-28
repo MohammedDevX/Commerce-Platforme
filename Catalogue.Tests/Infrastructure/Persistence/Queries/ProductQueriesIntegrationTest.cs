@@ -24,7 +24,7 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Queries
             CancellationToken ct = CancellationToken.None;
 
             var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse");
+            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
 
             var productQueries = new ProductQueries(context2);
 

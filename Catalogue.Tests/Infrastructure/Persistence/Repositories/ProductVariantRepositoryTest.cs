@@ -27,7 +27,7 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
         public async Task Check_If_Sku_Already_Exists()
         {
             var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse 101");
+            var product = new Product(company.Id, "Razor Mouse 101", "Description", Guid.NewGuid());
             var sku = new Sku("razor-mouse-101");
             var money = new Money(140m);
             CancellationToken ct = CancellationToken.None;
@@ -53,7 +53,7 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
             var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
             var company = new Company("Logitech");
-            var product = new Product(company.Id, "Logitech Z-1000");
+            var product = new Product(company.Id, "Logitech Z-1000", "Description", Guid.NewGuid());
             var sku = new Sku("Logitech-Z-1000");
             var money = new Money(150m);
 
@@ -77,8 +77,8 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
             var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
             var company = new Company("Logitech");
-            var product = new Product(company.Id, "Logitech Z-1000 mouse");
-            var product2 = new Product(company.Id, "Logitech12 keyboard");
+            var product = new Product(company.Id, "Logitech Z-1000 mouse", "Description", Guid.NewGuid());
+            var product2 = new Product(company.Id, "Logitech12 keyboard", "Description", Guid.NewGuid());
             var sku = new Sku("Logitech-Z-1000");
             var money = new Money(150m);
 

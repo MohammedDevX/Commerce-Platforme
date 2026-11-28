@@ -28,7 +28,7 @@ namespace Catalogue.Tests.Integration.Products.Commands
             var company = new Company("Razor");
             string oldName = "Razor Mouse 101";
             string updatedName = "Razor Mouse 201";
-            var product = new Product(company.Id, oldName);
+            var product = new Product(company.Id, oldName, "Description", Guid.NewGuid());
             var command = new UpdateProductCommand(product.Id, updatedName);
             var handler = new UpdateProductHandler(new ProductRepository(context), new UnitOfWork(context));
 

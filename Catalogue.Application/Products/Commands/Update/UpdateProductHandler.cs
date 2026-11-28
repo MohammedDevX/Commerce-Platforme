@@ -21,7 +21,7 @@ namespace Catalogue.Application.Products.Commands.Update
             var product = await _productRepository.GetProductByIdAsync(command.Id, ct) 
                 ?? throw new NotFoundException(nameof(Product), command.Id);
 
-            product.Rename(command.Name);
+            product.Update(command.CompanyId, command.Name, command.Description, command.BrandId);
 
             await _unitOfWork.SaveChangesAsync(ct);
         }

@@ -19,7 +19,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
 
         public async Task Handle(SetPrimaryImageCommand command, CancellationToken ct)
         {
-            var product = await _productRepository.GetProductByIdAsync(command.ProductId, ct) 
+            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct) 
                 ?? throw new NotFoundException(nameof(Product), command.ProductId);
 
             product.SetPrimaryImage(command.ProductImageId);

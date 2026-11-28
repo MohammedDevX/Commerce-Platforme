@@ -25,7 +25,7 @@ namespace Catalogue.Tests.Integration.Products.Queries
             CancellationToken ct = CancellationToken.None;
 
             var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse");
+            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
 
             var query = new GetProductByIdQuery(product.Id);
             var handler = new GetProductByIdHandler(new ProductQueries(context2));

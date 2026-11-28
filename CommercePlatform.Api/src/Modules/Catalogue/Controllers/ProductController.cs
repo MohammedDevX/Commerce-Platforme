@@ -1,4 +1,5 @@
 ﻿using Catalogue.Application.Common.Models;
+using Catalogue.Application.Companies.Commands.Deactivate;
 using Catalogue.Application.Products.Commands.Activate;
 using Catalogue.Application.Products.Commands.Create;
 using Catalogue.Application.Products.Commands.Desactivate;
@@ -18,6 +19,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
     public class ProductController : ControllerBase
     {
         private readonly GetProductsHandler _getProductsHandler;
+        private readonly AddProductImageHandler _addProductImageHandler;
         private readonly SetPrimaryImageHandler _setPrimaryImageHandler;
         private readonly GetProductByIdHandler _getProductByIdHandler;
         private readonly CreateProductHandler _createProductHandler;
@@ -36,6 +38,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             ActivateProductHandler activateProductHandler)
         {
             _getProductsHandler = getProductsHandler;
+            _addProductImageHandler = uploadImageHandler;
             _setPrimaryImageHandler = setPrimaryImageHandler;
             _getProductByIdHandler = getProductByIdHandler;
             _createProductHandler = createProductHandler;
@@ -45,7 +48,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<ProductDetailsDto>> GetProductByIdAsync(Guid id, CancellationToken ct)
+        public async Task<ActionResult<ProductDetailsDto>> GetProductById(Guid id, CancellationToken ct)
         {
             GetProductByIdQuery query = new(id);
             var response = await _getProductByIdHandler.Handle(query, ct);
@@ -54,7 +57,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<PageResult<ProductListItemDto>>> GetProductsAsync(
+        public async Task<ActionResult<PageResult<ProductListItemDto>>> GetProducts(
             [FromQuery] GetProductsQuery query,
             CancellationToken ct)
         {
@@ -63,42 +66,45 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<CreateProductResponseDto>> CreateProductAsync(CreateProductRequestDto dto, CancellationToken ct)
+        public async Task<ActionResult<CreateProductResponseDto>> CreateProduct(CreateProductRequestDto dto, CancellationToken ct)
         {
             var command = new CreateProductCommand(dto.CompanyId, dto.Name, dto.Description, dto.BrandId);
             var response = await _createProductHandler.Handle(command, ct);
 
-            return CreatedAtAction(nameof(GetProductByIdAsync), new { response.Id }, response);
+            return CreatedAtAction(nameof(GetProductById), new { response.Id }, response);
         }
 
-        [HttpPatch("{ProductId}")]
-        public async Task<ActionResult> SetPrimaryImage(SetPrimaryImageRequestDto dto, CancellationToken ct)
+        [HttpPatch("{productId}/primary-image")]
+        public async Task<ActionResult> SetPrimaryImage(Guid productId, SetPrimaryImageRequestDto dto, CancellationToken ct)
         {
-            var command = new SetPrimaryImageCommand(dto.ProductId, dto.ImageId);
+            var command = new SetPrimaryImageCommand(productId, dto.ImageId);
             await _setPrimaryImageHandler.Handle(command, ct);
 
             return NoContent();
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> UpdateAsync(UpdateProductCommand command, CancellationToken ct)
+        public async Task<ActionResult> Update(Guid id, UpdateProductRequestDto dto, CancellationToken ct)
         {
+            var command = new UpdateProductCommand(id, dto.CompanyId, dto.Name, dto.Description, dto.BrandId);
             await _updateProductHandler.Handle(command, ct);
 
             return NoContent();
         }
 
         [HttpPatch("{id}/deactivate")]
-        public async Task<ActionResult> DesactivateProduct(DesactivateProductCommand command, CancellationToken ct)
+        public async Task<ActionResult> DesactivateProduct(Guid id, CancellationToken ct)
         {
+            var command = new DesactivateProductCommand(id);
             await _desactivateProductHandler.Handle(command, ct);
 
             return NoContent();
         }
 
         [HttpPatch("{id}/activate")]
-        public async Task<ActionResult> ActivateProduct(ActivateProductCommand command, CancellationToken ct)
+        public async Task<ActionResult> ActivateProduct(Guid id, CancellationToken ct)
         {
+            var command = new ActivateProductCommand(id);
             await _activateProductHandler.Handle(command, ct);
 
             return NoContent();

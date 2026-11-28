@@ -21,7 +21,7 @@ namespace Catalogue.Tests.Application.Products.Commands.Update
         [Fact]
         public async Task Handle_Product_Exists_UpdateIt_And_SaveIt()
         {
-            var product = new Product(Guid.NewGuid(), "Razor Mouse 101");
+            var product = new Product(Guid.NewGuid(), "Razor Mouse 101", "Description", Guid.NewGuid());
             string updatedName = "Razor Mouse 201";
             var command = new UpdateProductCommand(product.Id, updatedName);
 

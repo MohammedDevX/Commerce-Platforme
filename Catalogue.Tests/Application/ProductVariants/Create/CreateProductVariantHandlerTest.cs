@@ -23,7 +23,7 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
         public async Task CreateProductVariant_Handle_Async()
         {
             Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse");
+            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
             Sku sku = new("razor_mouse_101");
             Money price = new(150m);
             CreateProductVariantCommand command = new(product.Id, price.Price, sku.SKU);
@@ -59,7 +59,7 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
         public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Sku_Already_Existe_Async()
         {
             Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse");
+            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
             Sku sku = new("razor_mouse_101");
             Money price = new(150m);
             CreateProductVariantCommand command = new(product.Id, price.Price, sku.SKU);
@@ -76,7 +76,7 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
         public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Price_Is_Invalid_Async()
         {
             Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse");
+            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
             Sku sku = new("razor_mouse_101");
             CreateProductVariantCommand command = new(product.Id, -150m, sku.SKU);
 
@@ -92,7 +92,7 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
         public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Sku_Is_Invalid_Async()
         {
             Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse");
+            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
             Money price = new(140m);
             string sku = "razor*;:²  _mouse_101";
             CreateProductVariantCommand command = new(product.Id, price.Price, sku);

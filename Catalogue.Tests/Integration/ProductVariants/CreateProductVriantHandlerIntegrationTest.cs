@@ -27,7 +27,7 @@ namespace Catalogue.Tests.Integration.ProductVariants
             await using var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
             var company = new Company("Razor");
-            var produit = new Product(company.Id, "Razor mouse");
+            var produit = new Product(company.Id, "Razor mouse", "Description", Guid.NewGuid());
 
             context.Companies.Add(company);
             context.Products.Add(produit);

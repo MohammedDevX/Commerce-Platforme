@@ -3,31 +3,31 @@ using Microsoft.Extensions.Options;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.Validations
 {
-    internal class FileUploadValidator
+    public sealed class FileUploadValidator
     {
-        private readonly ImageStorageRulesOptions _settings;
-        private static string[] _AllowedExtensions = null!;
-        private static long MaxSize;
+        private readonly string[] _allowedExtensions;
+        private readonly long _maxSize;
 
         public FileUploadValidator(IOptions<ImageStorageRulesOptions> options)
         {
-            _settings = options.Value;
-            _AllowedExtensions = _settings.AllowedExtensions;
-            MaxSize = _settings.MaxSize;
+            var settings = options.Value;
+            _allowedExtensions = settings.AllowedExtensions;
+            _maxSize = settings.MaxSize;
         }
 
-        public static void Validate(string fileKey, string type, long size)
+        public void Validate(string fileKey, string contentType, long size)
         {
-            if (!_AllowedExtensions.Contains(type))
-                throw new ArgumentException("Image content type is not valid");
+            if (!_allowedExtensions.Contains(contentType))
+                throw new ArgumentException($"Content type '{contentType}' is not allowed. Allowed types: {string.Join(", ", _allowedExtensions)}");
 
             if (size == 0)
                 throw new ArgumentException("Image cannot be empty");
 
-            if (size >= MaxSize)
-                throw new ArgumentException("The max size of image is 1mb");
+            if (size >= _maxSize)
+                throw new ArgumentException($"Image size exceeds the maximum allowed size of {_maxSize} bytes");
 
-            // Can add more validations
+            // Add more validation id need 
         }
     }
 }
+

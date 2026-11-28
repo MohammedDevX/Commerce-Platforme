@@ -22,7 +22,12 @@ namespace Catalogue.Infrastructure.Persistence.Queries
                 .ThenBy(p => p.Id)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
-                .Select(p => new ProductListItemDto(p.Id, p.Name, p.Status.ToString()))
+                .Select(p => new ProductListItemDto(p.Id, 
+                    p.Name, 
+                    p.Status.ToString(), 
+                    p.Description,
+                    p.ProductImages.FirstOrDefault(i => i.IsPrimary).Id
+                ))
                 .ToListAsync(ct);
         }
 
@@ -31,7 +36,13 @@ namespace Catalogue.Infrastructure.Persistence.Queries
             return await _context.Products
                 .AsNoTracking()
                 .Where(p => p.Id == id)
-                .Select(p => new ProductDetailsDto(p.Id, p.CompanyId, p.Name, p.Status.ToString()))
+                .Select(p => new ProductDetailsDto(
+                    p.Id, 
+                    p.CompanyId, 
+                    p.Name, 
+                    p.Status.ToString(),
+                    p.Description,
+                    p.ProductImages.FirstOrDefault(i => i.IsPrimary).Id))
                 .FirstOrDefaultAsync(ct);
         }
 

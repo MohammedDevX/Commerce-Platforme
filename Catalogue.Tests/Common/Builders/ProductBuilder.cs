@@ -7,6 +7,8 @@ namespace Catalogue.Tests.Common.Builders
     {
         private Guid _CompanyId = Guid.NewGuid();
         private string _Name = "Razor Mouse";
+        private string _Description = "Default Product Description";
+        private Guid _BrandId = Guid.NewGuid();
         private bool _InActive;
         // Tupled List
         private List<(string sku, decimal price)> _Variants = new();
@@ -14,6 +16,18 @@ namespace Catalogue.Tests.Common.Builders
         public ProductBuilder WithName(string name)
         {
             _Name = name;
+            return this;
+        }
+
+        public ProductBuilder WithDescription(string description)
+        {
+            _Description = description;
+            return this;
+        }
+
+        public ProductBuilder WithBrandId(Guid brandId)
+        {
+            _BrandId = brandId;
             return this;
         }
 
@@ -37,7 +51,7 @@ namespace Catalogue.Tests.Common.Builders
 
         public Product Build()
         {
-            var product = new Product(_CompanyId, _Name);
+            var product = new Product(_CompanyId, _Name, _Description, _BrandId);
 
             if (_Variants.Count > 0)
             {

@@ -19,7 +19,6 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         private readonly GetCompanyByIdHandler _getCompanyByIdHandler;
         private readonly GetCompaniesHandler _getCompaniesHandler;
         private readonly UpdateCompanyHandler _updateCompanyHandler;
-        private readonly DeleteCompanyHandler _deleteCompanyHandler;
         private readonly DeactivateCompanyHandler _deactivateCompanyHandler;
         private readonly ActivateCompanyHandler _activateCompanyHandler;
 
@@ -36,13 +35,12 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             _getCompanyByIdHandler = getCompanyByIdHandler;
             _getCompaniesHandler = getCompaniesHandler;
             _updateCompanyHandler = updateCompanyHandler;
-            _deleteCompanyHandler = deleteCompanyHandler;
             _deactivateCompanyHandler = deactivateCompanyHandler;
             _activateCompanyHandler = activateCompanyHandler;
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult> GetCompanyByIdAsync(Guid id, CancellationToken ct)
+        public async Task<ActionResult> GetCompanyById(Guid id, CancellationToken ct)
         {
             var query = new GetCompanyByIdQuery(id);
             var companyDetails = await _getCompanyByIdHandler.Handle(query, ct);
@@ -51,7 +49,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<PageResult<CompanyListItemDto>>> GetAllAsync(
+        public async Task<ActionResult<PageResult<CompanyListItemDto>>> GetAll(
             [FromQuery] GetCompaniesQuery query,
             CancellationToken ct)
         {
@@ -60,41 +58,36 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> AddCompanyAsync(CreateCompanyRequestDto dto, CancellationToken ct)
+        public async Task<ActionResult> AddCompany(CreateCompanyRequestDto dto, CancellationToken ct)
         {
             var command = new CreateCompanyCommand(dto.Name);
             var response = await _createCompanyHandler.Handle(command, ct);
 
-            return CreatedAtAction(nameof(GetCompanyByIdAsync), new { response.Id}, response);
+            return CreatedAtAction(nameof(GetCompanyById), new { id = response.Id}, response);
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> UpdateAsync(UpdateCompanyRequestDto dto, CancellationToken ct)
+        public async Task<ActionResult> Update(Guid id, UpdateCompanyRequestDto dto, CancellationToken ct)
         {
-            var command = new UpdateCompanyCommand(dto.Id, dto.Name);
+            var command = new UpdateCompanyCommand(id, dto.Name);
             await _updateCompanyHandler.Handle(command, ct);
 
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteAsync(DeleteCompanyCommand command, CancellationToken ct)
-        {
-            await _deleteCompanyHandler.Handle(command, ct);
-            return NoContent();
-        }
-
         [HttpPatch("{id}/deactivate")]
-        public async Task<ActionResult> DeactivateAsync(DeactivateCompanyCommand command, CancellationToken ct)
+        public async Task<ActionResult> Deactivate(Guid id, CancellationToken ct)
         {
+            var command = new DeactivateCompanyCommand(id);
             await _deactivateCompanyHandler.Handle(command, ct);
 
             return NoContent();
         }
 
         [HttpPatch("{id}/activate")]
-        public async Task<ActionResult> ActivateAsync(ActivateCompanyCommand command, CancellationToken ct)
+        public async Task<ActionResult> Activate(Guid id, CancellationToken ct)
         {
+            var command = new ActivateCompanyCommand(id);
             await _activateCompanyHandler.Handle(command, ct);
 
             return NoContent();

@@ -37,14 +37,14 @@ namespace Catalogue.Domaine.Entities
                 throw new ArgumentException("BrandId cannot by empty");
 
             Rename(productName);
-            AddDescription(description);
+            ChangeDescription(description);
 
             Id = Guid.NewGuid();
             CompanyId = companyId;
             BrandId = brandId;
         }
 
-        public void Rename(string productName)
+        private void Rename(string productName)
         {
             if (string.IsNullOrWhiteSpace(productName))
                 throw new ArgumentException("Product Name cannot be empty, null or contain only spaces");
@@ -52,12 +52,27 @@ namespace Catalogue.Domaine.Entities
             Name = productName.Trim();
         }
 
-        private void AddDescription(string description)
+        private void ChangeDescription(string description)
         {
             if (string.IsNullOrWhiteSpace(description))
                 throw new ArgumentException("Description cannot be empty, null or contain only spaces");
 
             Description = description;
+        }
+
+        public void Update(Guid companyId, string name, string description, Guid brandId)
+        {
+            if (companyId == Guid.Empty)
+                throw new ArgumentException("CompanyId is not valid");
+
+            if (brandId == Guid.Empty)
+                throw new ArgumentException("BrandId is not valid");
+
+            CompanyId = companyId;
+            BrandId = brandId;
+
+            Rename(name);
+            ChangeDescription(description);
         }
 
         public void ActivateProduct()

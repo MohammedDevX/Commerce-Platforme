@@ -25,7 +25,7 @@ namespace Catalogue.Tests.Application.Products.Commands.Desactivate
         [Fact]
         public async Task DesactivateProductHandler_Test()
         {
-            var product = new Product(Guid.NewGuid(), "Razor");
+            var product = new Product(Guid.NewGuid(), "Razor", "Description", Guid.NewGuid());
             var command = new DesactivateProductCommand(product.Id);
 
             _productRepository
@@ -42,7 +42,7 @@ namespace Catalogue.Tests.Application.Products.Commands.Desactivate
         [Fact]
         public async Task Should_Throw_Exception_If_Product_NotFound_And_Dont_DesactivateProduct()
         {
-            var product = new Product(Guid.NewGuid(), "Razor Mouse");
+            var product = new Product(Guid.NewGuid(), "Razor Mouse", "Description", Guid.NewGuid());
             var command = new DesactivateProductCommand(product.Id);
 
             _productRepository

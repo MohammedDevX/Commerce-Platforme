@@ -3,6 +3,7 @@ using Catalogue.Application.Common.Abstractions.Persistence.Queries;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
 using Catalogue.Application.Common.Abstractions.Storage;
 using Catalogue.Application.Common.Options;
+using Catalogue.Application.Products.Commands.ProductImage.Validations;
 using Catalogue.Application.Companies.Command.Create;
 using Catalogue.Application.Companies.Commands.Activate;
 using Catalogue.Application.Companies.Commands.Deactivate;
@@ -54,6 +55,7 @@ builder.Services.AddScoped<ICompanyQueries, CompanyQueries>();
 
 // Storage
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+builder.Services.AddScoped<FileUploadValidator>();
 
 // Handlers - Company
 builder.Services.AddScoped<CreateCompanyHandler>();
@@ -85,8 +87,6 @@ builder.Services.AddOptions<ImageStorageOptions>()
 builder.Services.AddOptions<ImageStorageRulesOptions>()
     .Bind(builder.Configuration.GetSection(ImageStorageRulesOptions.SectionName))
     .ValidateOnStart();
-
-
 
 var app = builder.Build();
 

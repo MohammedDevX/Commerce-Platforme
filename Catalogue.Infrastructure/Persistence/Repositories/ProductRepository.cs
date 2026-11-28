@@ -27,7 +27,7 @@ namespace Catalogue.Infrastructure.Persistence.Repositories
         {
             return _context.Products
                 .Include(p => p.ProductImages)
-                .FirstOrDefaultAsync(p => p.Id == id);
+                .FirstOrDefaultAsync(p => p.Id == id, ct);
         }
     }
 }

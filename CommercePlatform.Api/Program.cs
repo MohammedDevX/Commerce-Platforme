@@ -27,6 +27,7 @@ using Catalogue.Infrastructure.Persistence.Repositories;
 using Catalogue.Infrastructure.Persistence.Storage;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +75,7 @@ builder.Services.AddScoped<UpdateProductHandler>();
 builder.Services.AddScoped<ActivateProductHandler>();
 builder.Services.AddScoped<DesactivateProductHandler>();
 builder.Services.AddScoped<AddProductImageHandler>();
+builder.Services.AddScoped<DeleteProductImageHandler>();
 builder.Services.AddScoped<SetPrimaryImageHandler>();
 
 // Handlers - ProductVariant

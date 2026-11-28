@@ -16,6 +16,7 @@ namespace Catalogue.Domaine.Entities
         {
             Id = Guid.NewGuid();
             Rename(companyName);
+            Status = CompanyStatus.Active;
         }
 
         public void Rename(string name)

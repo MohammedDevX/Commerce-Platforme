@@ -3,6 +3,6 @@
     public interface IFileStorage
     {
         public Task SaveAsync(Stream content, string fileName, string fileKey, CancellationToken ct);
-        public Task DeleteAsync(string fileName);
+        public void DeleteAsync(string fileKey);
     }
 }

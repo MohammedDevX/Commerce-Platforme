@@ -13,7 +13,7 @@ namespace Catalogue.Domaine.Entities
         public string Description { get; private set; } = null!;
         public Guid BrandId { get; private set; }
         public ProductStatus Status { get; private set; } = ProductStatus.Activate;
-        public Company Company { get; set; }
+        public Company Company { get; private set; } = null!;
         private readonly List<ProductVariant> _variants = new();
         // This syntax is an explisite {get => return _variants;}
         /* 
@@ -68,11 +68,11 @@ namespace Catalogue.Domaine.Entities
             if (brandId == Guid.Empty)
                 throw new ArgumentException("BrandId is not valid");
 
-            CompanyId = companyId;
-            BrandId = brandId;
-
             Rename(name);
             ChangeDescription(description);
+
+            CompanyId = companyId;
+            BrandId = brandId;
         }
 
         public void ActivateProduct()
@@ -109,7 +109,7 @@ namespace Catalogue.Domaine.Entities
         public void AddImage(string fileKey, string type, long size)
         {
             var imagesCount = _images.Count();
-            if (imagesCount > MaxImages)
+            if (imagesCount >= MaxImages)
                 throw new InvalidOperationException("Product cannot have more than 5 images");
 
             var isPrimaryImageExists = _images.Any(i => i.IsPrimary == true);
@@ -137,6 +137,16 @@ namespace Catalogue.Domaine.Entities
             }
 
             image.MarkAsPrimary();
+        }
+
+        public string RemoveImage(Guid imageId)
+        {
+            var image = _images.FirstOrDefault(i => i.Id == imageId)
+                ?? throw new NotFoundException(nameof(ProductImage), imageId);
+
+            _images.Remove(image);
+
+            return image.FileKey;
         }
     }
 }

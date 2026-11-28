@@ -1,4 +1,5 @@
 ﻿using Catalogue.Application.Products.Commands.ProductImage.AddImage;
+using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 using CommercePlatform.Api.src.Dtos.Requests.Uploads;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,10 +10,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
     public class UploadsController : ControllerBase
     {
         private readonly AddProductImageHandler _uploadImageHandler;
+        private readonly DeleteProductImageHandler _deleteImageHandler;
 
-        public UploadsController(AddProductImageHandler uploadImageHandler)
+        public UploadsController(
+            AddProductImageHandler uploadImageHandler, 
+            DeleteProductImageHandler deleteImageHandler)
         {
             _uploadImageHandler = uploadImageHandler;
+            _deleteImageHandler = deleteImageHandler;
         }
 
 
@@ -34,6 +39,15 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             //return CreatedAtAction()
             return Ok();
+        }
+
+        [HttpDelete("{id}/images")]
+        public async Task<ActionResult> Delete(Guid id, DeleteFileRequestDto dto, CancellationToken ct)
+        {
+            var command = new DeleteProductImageCommand(id, dto.ImageId);
+            await _deleteImageHandler.HandleAsync(command, ct);
+
+            return NoContent();
         }
 
         //[HttpPost]

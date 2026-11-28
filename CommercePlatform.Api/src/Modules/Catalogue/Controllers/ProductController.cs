@@ -19,7 +19,6 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
     public class ProductController : ControllerBase
     {
         private readonly GetProductsHandler _getProductsHandler;
-        private readonly AddProductImageHandler _addProductImageHandler;
         private readonly SetPrimaryImageHandler _setPrimaryImageHandler;
         private readonly GetProductByIdHandler _getProductByIdHandler;
         private readonly CreateProductHandler _createProductHandler;
@@ -38,7 +37,6 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             ActivateProductHandler activateProductHandler)
         {
             _getProductsHandler = getProductsHandler;
-            _addProductImageHandler = uploadImageHandler;
             _setPrimaryImageHandler = setPrimaryImageHandler;
             _getProductByIdHandler = getProductByIdHandler;
             _createProductHandler = createProductHandler;

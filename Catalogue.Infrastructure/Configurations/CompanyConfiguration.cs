@@ -15,8 +15,9 @@ namespace Catalogue.Infrastructure.Configurations
             builder.HasKey(c => c.Id);
             builder.Property(c => c.Name).IsRequired().HasMaxLength(150);
             builder.Property(c => c.Status)
-                .HasConversion<string>()
-                .HasDefaultValue(CompanyStatus.Active);
+                .HasMaxLength(20)
+                .HasDefaultValue(CompanyStatus.Active)
+                .HasConversion<string>();
         }
     }
 }

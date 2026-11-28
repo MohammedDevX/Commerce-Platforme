@@ -4,7 +4,7 @@
         string Name, 
         string Status, 
         string Description, 
-        Guid ImageId)
+        Guid? ImageId)
     {
     }
 }

@@ -1,6 +1,9 @@
 ﻿using Catalogue.Application.Common.Abstractions.Storage;
+using Catalogue.Application.Common.Exceptions;
 using Catalogue.Infrastructure.Options;
 using Microsoft.Extensions.Options;
+using System;
+using System.ComponentModel;
 
 namespace Catalogue.Infrastructure.Persistence.Storage
 {
@@ -35,11 +38,19 @@ namespace Catalogue.Infrastructure.Persistence.Storage
             await content.CopyToAsync(dest, ct);
         }
 
-        public Task DeleteAsync(string fileName)
+        public void DeleteAsync(string fileKey)
         {
-            return Task.CompletedTask;
-            // Delete image from local
-            throw new NotImplementedException();
+            if (string.IsNullOrWhiteSpace(fileKey))
+                throw new InvalidOperationException("File key is not valid");
+
+            string rootFullPath = Path.GetFullPath(_UploadedFolderPath);
+            string targetFullPath = Path.GetFullPath(Path.Combine(rootFullPath, fileKey));
+
+            if (!targetFullPath.StartsWith(rootFullPath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new UnauthorizedAccessException("File path not valid");
+
+            if (File.Exists(targetFullPath))
+                File.Delete(targetFullPath);
         }
     }
 }

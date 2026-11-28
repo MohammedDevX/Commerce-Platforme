@@ -8,6 +8,6 @@ namespace Catalogue.Application.Products.Queries.GetProductById
         string Name, 
         string Status,
         string Description,
-        Guid ImageId)
+        Guid? ImageId)
     {}
 }

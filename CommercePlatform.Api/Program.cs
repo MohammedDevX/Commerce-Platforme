@@ -57,6 +57,7 @@ builder.Services.AddScoped<ICompanyQueries, CompanyQueries>();
 // Storage
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
 builder.Services.AddScoped<FileUploadValidator>();
+builder.Services.AddScoped<FileSignatureValidator>();
 
 // Handlers - Company
 builder.Services.AddScoped<CreateCompanyHandler>();

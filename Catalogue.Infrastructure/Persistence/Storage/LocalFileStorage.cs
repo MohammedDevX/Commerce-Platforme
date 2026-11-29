@@ -38,7 +38,7 @@ namespace Catalogue.Infrastructure.Persistence.Storage
             await content.CopyToAsync(dest, ct);
         }
 
-        public void DeleteAsync(string fileKey)
+        public void Delete(string fileKey)
         {
             if (string.IsNullOrWhiteSpace(fileKey))
                 throw new InvalidOperationException("File key is not valid");

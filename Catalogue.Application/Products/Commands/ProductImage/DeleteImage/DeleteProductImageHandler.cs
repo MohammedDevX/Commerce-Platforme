@@ -13,7 +13,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
         private readonly IUnitOfWork _unitOfWork;
 
         public DeleteProductImageHandler(
-            IProductRepository productRepository, 
+            IProductRepository productRepository,
             IUnitOfWork unitOfWork,
             IFileStorage fileStorage)
         {
@@ -28,10 +28,9 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
                 ?? throw new NotFoundException(nameof(Product), command.ProductId);
 
             var fileKey = product.RemoveImage(command.ImageId);
-
-            _fileStorage.DeleteAsync(fileKey);
-
             await _unitOfWork.SaveChangesAsync(ct);
+
+            _fileStorage.Delete(fileKey);
         }
     }
 }

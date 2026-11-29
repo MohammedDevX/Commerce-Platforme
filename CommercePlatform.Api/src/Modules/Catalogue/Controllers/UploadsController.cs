@@ -30,7 +30,8 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             await using Stream content = request.File.OpenReadStream();
             AddProductImageCommand command = new(
                 id,
-                content, request.File.FileName,
+                content, 
+                request.File.FileName,
                 request.File.ContentType,
                 request.File.Length
             );

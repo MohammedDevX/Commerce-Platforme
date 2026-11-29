@@ -21,24 +21,49 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
 
         public async Task Handle(AddProductImageCommand command, CancellationToken ct)
         {
-            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
+            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct)
+                ?? throw new NotFoundException(nameof(Product), command.ProductId);
 
-            if (product is null)
-                throw new NotFoundException(nameof(Product), command.ProductId);
+            var headerBuffer = new byte[12];
+            int bytesRead = 0;
 
+            if (command.Content.CanRead)
+            {
+                long originalPosition = command.Content.CanSeek ? command.Content.Position : 0;
+
+                command.Content.Position = 0;
+                try
+                {
+                    await command.Content.ReadExactlyAsync(headerBuffer.AsMemory(0, headerBuffer.Length), ct);
+                    bytesRead = headerBuffer.Length;
+                } catch (EndOfStreamException)
+                {
+                    bytesRead = 0;
+                } finally
+                {
+                    if (command.Content.CanSeek)
+                        command.Content.Position = originalPosition;
+                }
+
+            }
+
+            ReadOnlySpan<byte> header = headerBuffer.AsSpan(0, bytesRead);
+
+            _fileUploadValidator.Validate(command.FileName, command.ContentType, command.Size, header);
             string fileKey = FileKeyGenerator.Generate(product.Id, command.FileName);
-            _fileUploadValidator.Validate(fileKey, command.ContentType, command.Size);
 
             product.AddImage(fileKey, command.ContentType, command.Size);
-            
+
             await _fileStorage.SaveAsync(command.Content, command.FileName, fileKey, ct);
 
             try
             {
                 await _unitOfWork.SaveChangesAsync(ct);
-            } catch (Exception ex)
+            }
+            catch (Exception)
             {
-                // Delete the uploaded image from Disk after implementing DeleteAsync()
+                _fileStorage.Delete(fileKey);
+                // Log the exception 
                 throw;
             }
         }

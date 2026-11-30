@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 *.swp
 
 Uploads/
+
+appsettings.json
+appsettings.Development

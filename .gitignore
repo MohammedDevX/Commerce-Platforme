@@ -486,4 +486,5 @@ $RECYCLE.BIN/
 Uploads/
 
 appsettings.json
-appsettings.Development
+appsettings.Development.json
+appsettings.Test.json

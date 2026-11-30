@@ -3,7 +3,6 @@ using Catalogue.Application.Common.Abstractions.Persistence.Queries;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
 using Catalogue.Application.Common.Abstractions.Storage;
 using Catalogue.Application.Common.Options;
-using Catalogue.Application.Products.Commands.ProductImage.Validations;
 using Catalogue.Application.Companies.Command.Create;
 using Catalogue.Application.Companies.Commands.Activate;
 using Catalogue.Application.Companies.Commands.Deactivate;
@@ -28,6 +27,7 @@ using Catalogue.Infrastructure.Persistence.Storage;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
+using Catalogue.Application.Common.Files;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,8 +56,9 @@ builder.Services.AddScoped<ICompanyQueries, CompanyQueries>();
 
 // Storage
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
-builder.Services.AddScoped<FileUploadValidator>();
+builder.Services.AddScoped<FileMetadataValidator>();
 builder.Services.AddScoped<FileSignatureValidator>();
+builder.Services.AddSingleton<FileSignatureDefinitions>();
 
 // Handlers - Company
 builder.Services.AddScoped<CreateCompanyHandler>();

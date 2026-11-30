@@ -1,15 +1,15 @@
 ﻿using Catalogue.Application.Common.Options;
 using Microsoft.Extensions.Options;
 
-namespace Catalogue.Application.Products.Commands.ProductImage.Validations
+namespace Catalogue.Application.Common.Files
 {
-    public sealed class FileUploadValidator
+    public sealed class FileMetadataValidator
     {
         private readonly string[] _allowedExtensions;
         private readonly string[] _allowedTypes;
         private readonly long _maxSize;
 
-        public FileUploadValidator(IOptions<ImageStorageRulesOptions> options)
+        public FileMetadataValidator(IOptions<ImageStorageRulesOptions> options)
         {
             var settings = options.Value;
             _allowedTypes = settings.AllowedTypes;

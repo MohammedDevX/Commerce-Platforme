@@ -1,38 +1,48 @@
-﻿namespace Catalogue.Application.Common.IO
+﻿namespace Catalogue.Application.Common.IO;
+
+public static class StreamHeaderReader
 {
-    public class StreamHeaderReader
+    public static async Task<ReadOnlyMemory<byte>> ReadPrefixAsync(
+        Stream content,
+        CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(content);
 
-        public static async Task<ReadOnlyMemory<byte>> ReadPrefixAsync(Stream content, CancellationToken ct = default)
+        if (!content.CanRead)
+            throw new ArgumentException("Stream must be readable.", nameof(content));
+
+        if (!content.CanSeek)
+            throw new NotSupportedException(
+                "Stream must support seeking to read its header without consuming its content.");
+
+        const int headerLength = 12;
+
+        var headerBuffer = new byte[headerLength];
+        long originalPosition = content.Position;
+
+        try
         {
-            var headerBuffer = new byte[12];
-            int bytesRead = 0;
+            content.Position = 0;
 
-            if (content.CanRead)
+            int totalBytesRead = 0;
+
+            while (totalBytesRead < headerLength)
             {
-                long originalPosition = content.CanSeek ? content.Position : 0;
+                int bytesRead = await content.ReadAsync(
+                    headerBuffer.AsMemory(totalBytesRead, headerLength - totalBytesRead),
+                    ct);
 
-                content.Position = 0;
-                try
-                {
-                    await content.ReadExactlyAsync(headerBuffer.AsMemory(0, headerBuffer.Length), ct);
-                    bytesRead = headerBuffer.Length;
-                }
-                catch (EndOfStreamException)
-                {
-                    bytesRead = 0;
-                }
-                finally
-                {
-                    if (content.CanSeek)
-                        content.Position = originalPosition;
-                }
+                if (bytesRead == 0)
+                    break;
 
+                totalBytesRead += bytesRead;
             }
 
-            ReadOnlyMemory<byte> header = headerBuffer.AsMemory(0, bytesRead);
-
-            return header;
+            return headerBuffer.AsMemory(0, totalBytesRead);
+        }
+        finally
+        {
+            content.Position = originalPosition;
         }
     }
 }

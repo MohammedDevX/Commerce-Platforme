@@ -20,13 +20,12 @@ namespace Catalogue.Infrastructure.Persistence.Storage
                 _imageStorageOptions.RootPath
                 );
 
-            //Directory.CreateDirectory();
             Directory.CreateDirectory(_UploadedFolderPath!);
         }
 
         // The uploads folder should be outside of the executable directory, and inject the path in ENV
 
-        public async Task SaveAsync(Stream content, string fileName, string fileKey, CancellationToken ct = default)
+        public async Task SaveAsync(Stream content, string fileName, string fileKey, CancellationToken ct)
         {
             string uploadImagePath = Path.Combine(_UploadedFolderPath, fileKey);
             var fullPath = Path.GetDirectoryName(uploadImagePath);

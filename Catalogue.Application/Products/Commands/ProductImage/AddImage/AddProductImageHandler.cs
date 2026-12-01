@@ -27,7 +27,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct)
                 ?? throw new NotFoundException(nameof(Product), command.ProductId);
 
-            var header = await StreamHeaderReader.ReadPrefixAsync(command.Content);
+            var header = await StreamHeaderReader.ReadPrefixAsync(command.Content, ct);
 
             _fileSignatureValidator.ValidateSignature(command.FileName, header);
 

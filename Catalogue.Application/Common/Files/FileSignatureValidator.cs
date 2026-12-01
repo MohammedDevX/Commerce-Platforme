@@ -9,7 +9,7 @@ namespace Catalogue.Application.Common.Files
         private readonly FileSignatureDefinitions _fileSignatureDefinitions;
 
         public FileSignatureValidator(
-            IOptions<ImageStorageRulesOptions> options, 
+            IOptions<ImageStorageRulesOptions> options,
             FileSignatureDefinitions fileSignatureDefinitions)
         {
             var settings = options.Value;
@@ -17,38 +17,24 @@ namespace Catalogue.Application.Common.Files
             _fileSignatureDefinitions = fileSignatureDefinitions;
         }
 
-        public void ValidateSignature(string fileName, ReadOnlyMemory<byte> headerContent)
+        public void ValidateSignature(string fileName, ReadOnlyMemory<byte> header)
         {
+            // Validate the extension 
             string fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(fileExtension))
+                throw new ArgumentException("The file extension is not valid");
 
-            if (
-                fileExtension == _allowedExtensions[0] && 
-                _fileSignatureDefinitions.All[0].Extension == _allowedExtensions[0])
-            {
-                var targetContent = headerContent.Slice(0, 3);
-                if (!targetContent.Span.SequenceEqual(_fileSignatureDefinitions.All[0].Signature.AsSpan()))
-                    throw new ArgumentException("The file signature bites is not valid");
-            }
-            else if (
-                fileExtension == _allowedExtensions[1] && 
-                _fileSignatureDefinitions.All[1].Extension == _allowedExtensions[1])
-            {
-                var riffPart = headerContent[..4];
-                var webpPart = headerContent.Slice(8, 4);
-                var firstPart = _fileSignatureDefinitions.All[1].Signature.AsSpan(..4);
-                var secondPart = _fileSignatureDefinitions.All[1].Signature.AsSpan(4, 4);
+            // Validate if the extension have validate signature definition
+            if (!_fileSignatureDefinitions.TryGetSignatureDefinition(fileExtension, out var definition)
+                || definition is null)
+                throw new InvalidOperationException("The current extension do not have validate signature ");
 
-                if (firstPart.SequenceEqual(riffPart.Span) && secondPart.SequenceEqual(webpPart.Span))
-                    return;
-                throw new ArgumentException("The file signature bites is not valid");
-            } else if (
-                fileExtension == _allowedExtensions[2] &&
-                _fileSignatureDefinitions.All[2].Extension == _allowedExtensions[2])
-            {
-                var targetContent = headerContent.Slice(0, 3);
-                if (!targetContent.Span.SequenceEqual(_fileSignatureDefinitions.All[2].Signature.AsSpan()))
-                    throw new ArgumentException("The file signature bites is not valid");
-            }
+            if (header.Length < definition.RequiredHaderLength)
+                throw new ArgumentException("The header length is not valid");
+
+            // Validate the header magic bytes signature with the current file definitions
+            if (!definition.Match(header.Span))
+                throw new ArgumentException("The header magic bytes not valid");
         }
     }
 }

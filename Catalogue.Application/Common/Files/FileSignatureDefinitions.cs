@@ -1,12 +1,16 @@
-﻿using Catalogue.Application.Common.Options;
-using Microsoft.Extensions.Options;
-using System.Collections.Frozen;
+﻿using System.Collections.Frozen;
 
 namespace Catalogue.Application.Common.Files
 {
+    /// <summary>
+    /// This class is injected as singleton it contains a FrozenDictionary<string, FileSignatureDefinition>
+    /// the string is the key of collection it represent the extension of file, and the value is the 
+    /// file signature definition that validate the header magic bytes content in Match() method with the 
+    /// current FilesSignatureDefinitions [.jpg, .webp]
+    /// </summary>
     public sealed class FileSignatureDefinitions
     {
-        private readonly SignatureSegment _jpgSegment = new(0, [0xFF, 0xD8, 0xFF]);
+        private readonly SignatureSegment _jpgSegment = new(0, [0xFF, 0xD8, 0xFF, 0xE0]);
         private readonly FrozenDictionary<string, FileSignatureDefinition> _definitions;
 
         public FileSignatureDefinitions()

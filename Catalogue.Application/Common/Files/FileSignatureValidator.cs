@@ -5,15 +5,17 @@ namespace Catalogue.Application.Common.Files
 {
     public class FileSignatureValidator
     {
-        private readonly string[] _allowedExtensions;
+        private readonly HashSet<string> _allowedExtensions;
         private readonly FileSignatureDefinitions _fileSignatureDefinitions;
 
         public FileSignatureValidator(
             IOptions<ImageStorageRulesOptions> options,
             FileSignatureDefinitions fileSignatureDefinitions)
         {
-            var settings = options.Value;
-            _allowedExtensions = settings.AllowedExtensions;
+            _allowedExtensions = new HashSet<string>(
+                options.Value.AllowedExtensions, 
+                StringComparer.OrdinalIgnoreCase
+            );
             _fileSignatureDefinitions = fileSignatureDefinitions;
         }
 
@@ -21,7 +23,7 @@ namespace Catalogue.Application.Common.Files
         {
             // Validate the extension 
             string fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
-            if (string.IsNullOrWhiteSpace(fileExtension))
+            if (string.IsNullOrWhiteSpace(fileExtension) || !_allowedExtensions.Contains(fileExtension))
                 throw new ArgumentException("The file extension is not valid");
 
             // Validate if the extension have validate signature definition

@@ -12,5 +12,20 @@ services:
       - sqlserver_data:/var/opt/mssql
     restart: unless-stopped
 
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000" # API S3
+      - "9001:9001" # Console web
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio-data:/data
+    command: server --console-address :9001 /data
+    restart: unless-stopped
+
 volumes:
   sqlserver_data:
+  minio-data:  

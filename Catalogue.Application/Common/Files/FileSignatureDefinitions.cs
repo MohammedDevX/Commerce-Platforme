@@ -23,7 +23,6 @@ namespace Catalogue.Application.Common.Files
                     new(8, [(byte)'W', (byte)'E', (byte)'B', (byte)'P'])
                 ])
             ];
-
             _definitions = definitions.ToFrozenDictionary(d => d.Extension);
         }
 

@@ -28,6 +28,7 @@ using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 using Catalogue.Application.Common.Files;
+using Minio;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +61,19 @@ builder.Services.AddScoped<FileMetadataValidator>();
 builder.Services.AddScoped<FileSignatureValidator>();
 builder.Services.AddSingleton<FileSignatureDefinitions>();
 
+string minioEndpoint = builder.Configuration.GetValue<string>("Minio:Endpoint")
+    ?? throw new InvalidOperationException("Minio endpoint is missing");
+string minioAccessKey = builder.Configuration.GetValue<string>("Minio:AccessKey")
+    ?? throw new InvalidOperationException("Minio access key is missing");
+string minioSecretKey = builder.Configuration.GetValue<string>("Minio:SecretKey")
+    ?? throw new InvalidOperationException("Minio secret key is missing");
+builder.Services.AddMinio(configureClient =>
+{
+    configureClient.WithEndpoint(minioEndpoint)
+    .WithCredentials(minioAccessKey, minioSecretKey)
+    .Build();
+});
+
 // Handlers - Company
 builder.Services.AddScoped<CreateCompanyHandler>();
 builder.Services.AddScoped<GetCompanyByIdHandler>();
@@ -89,6 +103,10 @@ builder.Services.AddOptions<ImageStorageOptions>()
     .ValidateOnStart();
 
 builder.Services.AddOptions<ImageStorageRulesOptions>()
+    .Bind(builder.Configuration.GetSection(ImageStorageRulesOptions.SectionName))
+    .ValidateOnStart();
+
+builder.Services.AddOptions<MinioStorageOptions>()
     .Bind(builder.Configuration.GetSection(ImageStorageRulesOptions.SectionName))
     .ValidateOnStart();
 

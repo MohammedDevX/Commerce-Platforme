@@ -6,7 +6,6 @@ using Catalogue.Infrastructure.Persistence.Repositories;
 using Catalogue.Tests.Infrastructure.Fixtures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System.Runtime.InteropServices;
 
 namespace Catalogue.Tests.Integration.Products.Commands
 {

@@ -1,10 +1,13 @@
 ﻿using Catalogue.Application.Common.Options;
+using Catalogue.Domaine.Entities;
+using FluentValidation;
 using Microsoft.Extensions.Options;
 
 namespace Catalogue.Application.Common.Files
 {
-    public class FileSignatureValidator
+    public class FileSignatureValidator : AbstractValidator<Product>
     {
+
         private readonly HashSet<string> _allowedExtensions;
         private readonly FileSignatureDefinitions _fileSignatureDefinitions;
 
@@ -19,19 +22,18 @@ namespace Catalogue.Application.Common.Files
             _fileSignatureDefinitions = fileSignatureDefinitions;
         }
 
-        public void ValidateSignature(string fileName, ReadOnlyMemory<byte> header)
+        public void ValidateSignature(string fileExtension, ReadOnlyMemory<byte> header)
         {
             // Validate the extension 
-            string fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
             if (string.IsNullOrWhiteSpace(fileExtension) || !_allowedExtensions.Contains(fileExtension))
                 throw new ArgumentException("The file extension is not valid");
 
             // Validate if the extension have validate signature definition
             if (!_fileSignatureDefinitions.TryGetSignatureDefinition(fileExtension, out var definition)
                 || definition is null)
-                throw new InvalidOperationException("The current extension do not have validate signature ");
+                throw new ArgumentException("The current extension do not have validate signature ");
 
-            if (header.Length < definition.RequiredHaderLength)
+            if (header.Length < definition.RequiredHeaderLength)
                 throw new ArgumentException("The header length is not valid");
 
             // Validate the header magic bytes signature with the current file definitions

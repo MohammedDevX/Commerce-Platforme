@@ -17,7 +17,7 @@ namespace Catalogue.Application.Common.Files
          *  and [WEBP] in offset = 8 + length = 4, so we get the max is 8 + 4 = 12 bytes is the min header
          *  length required
          */
-        public readonly int RequiredHaderLength = Segments.IsDefaultOrEmpty ? 0 :
+        public readonly int RequiredHeaderLength = Segments.IsDefaultOrEmpty ? 0 :
             Segments.Max(s => s.Offset + s.Bytes.Length);
 
         /// <summary>
@@ -28,7 +28,7 @@ namespace Catalogue.Application.Common.Files
         /// <param name="header"></param>
         public bool Match(ReadOnlySpan<byte> header)
         {
-            if (header.Length < RequiredHaderLength)
+            if (header.Length < RequiredHeaderLength)
                 return false;
 
             foreach (var item in Segments)

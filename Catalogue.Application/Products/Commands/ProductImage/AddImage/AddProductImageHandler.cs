@@ -14,7 +14,8 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
         IUnitOfWork unitOfWork,
         IProductRepository productRepository,
         FileMetadataValidator fileUploadValidator,
-        FileSignatureValidator fileSignatureValidator
+        FileSignatureValidator fileSignatureValidator,
+        FileSignatureDefinitions fileSignatureDefinitions
         )
     {
         private readonly IFileStorage _fileStorage = fileStorage;
@@ -22,16 +23,24 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
         private readonly IProductRepository _productRepository = productRepository;
         private readonly FileMetadataValidator _fileUploadValidator = fileUploadValidator;
         private readonly FileSignatureValidator _fileSignatureValidator = fileSignatureValidator;
+        private readonly FileSignatureDefinitions _fileSignatureDefinitions = fileSignatureDefinitions;
         public async Task Handle(AddProductImageCommand command, CancellationToken ct)
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct)
                 ?? throw new NotFoundException(nameof(Product), command.ProductId);
 
-            var header = await StreamHeaderReader.ReadPrefixAsync(command.Content, command.FileName, ct);
+            string fileExtension = Path.GetExtension(command.FileName).ToLowerInvariant();
 
-            _fileSignatureValidator.ValidateSignature(command.FileName, header);
+            if (!_fileSignatureDefinitions.TryGetSignatureDefinition(fileExtension, out var definition) ||
+                definition is null)
+                throw new ArgumentException("The current extension do not have validate signature ");
 
-            _fileUploadValidator.Validate(command.FileName, command.ContentType, command.Size);
+            var header = await StreamHeaderReader.ReadPrefixAsync(
+                command.Content, command.FileName, definition, ct);
+
+            _fileSignatureValidator.ValidateSignature(fileExtension, header);
+
+            _fileUploadValidator.Validate(fileExtension, command.ContentType, command.Size);
 
             string fileKey = FileKeyGenerator.Generate(product.Id, command.FileName);
 

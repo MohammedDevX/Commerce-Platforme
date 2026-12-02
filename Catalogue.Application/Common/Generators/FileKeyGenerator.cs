@@ -1,6 +1,6 @@
 ﻿namespace Catalogue.Application.Common.Generators
 {
-    internal class FileKeyGenerator
+    internal class FileKeyGenerator 
     {
         public static string Generate(Guid productId, string fileName)
         {

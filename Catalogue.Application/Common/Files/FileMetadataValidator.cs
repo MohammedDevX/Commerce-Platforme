@@ -17,10 +17,8 @@ namespace Catalogue.Application.Common.Files
             _maxSize = settings.MaxSize;
         }
 
-        public void Validate(string fileName, string contentType, long size)
+        public void Validate(string fileExtension, string contentType, long size)
         {
-            string fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
-
             if (!_allowedExtensions.Contains(fileExtension))
                 throw new ArgumentException($"File name extension '{fileExtension}' is not allowed. Allowed extensions: {string.Join(", ", _allowedExtensions)}");
 

@@ -44,7 +44,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         {
             var query = new GetCompanyByIdQuery(id);
             var companyDetails = await _getCompanyByIdHandler.Handle(query, ct);
-
+            
             return Ok(companyDetails);
         }
 

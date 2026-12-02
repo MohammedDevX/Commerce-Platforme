@@ -1,21 +1,15 @@
-﻿using System.Xml.XPath;
+﻿using Catalogue.Application.Common.Files;
 
 namespace Catalogue.Application.Common.IO;
 
 public class StreamHeaderReader
 {
-    private static readonly Dictionary<string, int> _extensionsRequiredLength = new()
-        {
-            {".jpg", 4},
-            {".webp", 12}
-        };
-
     public static async Task<ReadOnlyMemory<byte>> ReadPrefixAsync(
         Stream content,
-        string fileName,
+        string fileExtension,
+        FileSignatureDefinition definition,
         CancellationToken ct = default)
     {
-        string fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(fileExtension))
             throw new ArgumentException("The file extension is not valid");
 
@@ -27,8 +21,7 @@ public class StreamHeaderReader
             throw new NotSupportedException(
                 "Stream must support seeking to read its header without consuming its content.");
 
-        _extensionsRequiredLength.TryGetValue(fileExtension, out int requiredLength);
-        int headerLength = requiredLength;
+        int headerLength = definition.RequiredHeaderLength;
 
         var headerBuffer = new byte[headerLength];
         long originalPosition = content.Position;

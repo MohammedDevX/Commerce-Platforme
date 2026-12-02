@@ -10,13 +10,14 @@ namespace Catalogue.Application.Common.Files
     /// </summary>
     public sealed class FileSignatureDefinitions
     {
-        private readonly SignatureSegment _jpgSegment = new(0, [0xFF, 0xD8, 0xFF, 0xE0]);
+        private readonly SignatureSegment _jpgSegment = new(0, [0xFF, 0xD8, 0xFF]); // Valid for .jpg et .jpeg
         private readonly FrozenDictionary<string, FileSignatureDefinition> _definitions;
 
         public FileSignatureDefinitions()
         {
             FileSignatureDefinition[] definitions = [
                 new(".jpg", [_jpgSegment]),
+                new(".jpeg", [_jpgSegment]),
                 new(".webp", [
                     new(0, [(byte)'R', (byte)'I', (byte)'F', (byte)'F']),
                     new(8, [(byte)'W', (byte)'E', (byte)'B', (byte)'P'])

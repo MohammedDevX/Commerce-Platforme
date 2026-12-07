@@ -7,6 +7,5 @@ namespace Catalogue.Infrastructure.Options
         public const string SectionName = "LocalImageStorage";
 
         public string RootPath { get; set; } = null!;
-        public string PrefixFolderName { get; set; } = null!;
     }
 }

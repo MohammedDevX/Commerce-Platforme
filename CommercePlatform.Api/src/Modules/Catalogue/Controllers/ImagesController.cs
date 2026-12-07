@@ -1,27 +1,32 @@
 ﻿using Catalogue.Application.Products.Commands.ProductImage.AddImage;
 using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
-using CommercePlatform.Api.src.Dtos.Requests.Uploads;
+using Catalogue.Application.Products.Queries.ProductImage.GetProductImage;
+using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Uploads;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography.X509Certificates;
 
 namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UploadsController : ControllerBase
+    public class ImagesController : ControllerBase
     {
         private readonly AddProductImageHandler _uploadImageHandler;
         private readonly DeleteProductImageHandler _deleteImageHandler;
+        private readonly GetProductImageByIdHandler _getProductImageHandler;
 
-        public UploadsController(
-            AddProductImageHandler uploadImageHandler, 
-            DeleteProductImageHandler deleteImageHandler)
+        public ImagesController(
+            AddProductImageHandler uploadImageHandler,
+            DeleteProductImageHandler deleteImageHandler,
+            GetProductImageByIdHandler getProductImageHandler)
         {
             _uploadImageHandler = uploadImageHandler;
             _deleteImageHandler = deleteImageHandler;
+            _getProductImageHandler = getProductImageHandler;
         }
 
 
-        [HttpPost("{id}/images")]
+        [HttpPost("{id}")]
         public async Task<ActionResult> UploadImage(
             Guid id,
             [FromForm] UploadImageRequestDto request,
@@ -30,7 +35,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             await using Stream content = request.File.OpenReadStream();
             AddProductImageCommand command = new(
                 id,
-                content, 
+                content,
                 request.File.FileName,
                 request.File.ContentType,
                 request.File.Length
@@ -42,7 +47,16 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             return Ok();
         }
 
-        [HttpDelete("{id}/images")]
+        [HttpGet("{id}")]
+        public async Task<ActionResult> Get(Guid id, CancellationToken ct)
+        {
+            var request = new GetProductImageByIdRequest(id);
+            string accessUrl = await _getProductImageHandler.HandleAsync(request, ct);
+
+            return Ok(accessUrl);
+        }
+
+        [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(Guid id, DeleteFileRequestDto dto, CancellationToken ct)
         {
             var command = new DeleteProductImageCommand(id, dto.ImageId);

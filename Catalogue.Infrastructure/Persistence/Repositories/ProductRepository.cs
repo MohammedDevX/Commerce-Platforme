@@ -2,6 +2,8 @@
 using Catalogue.Domaine.Entities;
 
 using Microsoft.EntityFrameworkCore;
+using System.Collections;
+using System.Runtime.InteropServices;
 
 namespace Catalogue.Infrastructure.Persistence.Repositories
 {

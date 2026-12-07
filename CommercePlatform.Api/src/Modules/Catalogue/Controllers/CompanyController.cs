@@ -6,7 +6,7 @@ using Catalogue.Application.Companies.Commands.Delete;
 using Catalogue.Application.Companies.Commands.Update;
 using Catalogue.Application.Companies.Queries.GetCompanies;
 using Catalogue.Application.Companies.Queries.GetCompanyById;
-using CommercePlatform.Api.src.Dtos.Requests.Companies;
+using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Companies;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
@@ -27,7 +27,6 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             GetCompanyByIdHandler getCompanyByIdHandler,
             GetCompaniesHandler getCompaniesHandler,
             UpdateCompanyHandler updateCompanyHandler,
-            DeleteCompanyHandler deleteCompanyHandler,
             DeactivateCompanyHandler deactivateCompanyHandler,
             ActivateCompanyHandler activateCompanyHandler)
         {
@@ -42,6 +41,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> GetCompanyById(Guid id, CancellationToken ct)
         {
+            string nom = "idf";
+            string res = nom switch
+            {
+                "idf" => "1",
+                "ezofij" => "2",
+                _ => "3"
+            };
+
             var query = new GetCompanyByIdQuery(id);
             var companyDetails = await _getCompanyByIdHandler.Handle(query, ct);
             

@@ -10,7 +10,7 @@ namespace Catalogue.Infrastructure.Persistence.Storage
     public class LocalFileStorage : IFileStorage
     {
         private readonly ImageStorageOptions _imageStorageOptions;
-        private readonly string _UploadedFolderPath = null!;
+        private readonly string _UploadedFolderPath = string.Empty;
 
         public LocalFileStorage(IOptions<ImageStorageOptions> options)
         {
@@ -25,19 +25,20 @@ namespace Catalogue.Infrastructure.Persistence.Storage
 
         // The uploads folder should be outside of the executable directory, and inject the path in ENV
 
-        public async Task SaveAsync(Stream content, string fileName, string fileKey, CancellationToken ct)
+        public async Task SaveAsync(ImageUpload imageUpload, CancellationToken ct)
         {
-            string uploadImagePath = Path.Combine(_UploadedFolderPath, fileKey);
+            string uploadImagePath = Path.Combine(_UploadedFolderPath, imageUpload.FileKey);
             var fullPath = Path.GetDirectoryName(uploadImagePath);
 
             if (!string.IsNullOrWhiteSpace(fullPath))
                 Directory.CreateDirectory(fullPath);
 
             await using FileStream dest = new(uploadImagePath, FileMode.Create, FileAccess.Write);
-            await content.CopyToAsync(dest, ct);
+            await imageUpload.Content.CopyToAsync(dest, ct);
         }
 
-        public void Delete(string fileKey)
+        public Task Delete(string fileKey, CancellationToken ct = default)
+
         {
             if (string.IsNullOrWhiteSpace(fileKey))
                 throw new InvalidOperationException("File key is not valid");
@@ -50,6 +51,8 @@ namespace Catalogue.Infrastructure.Persistence.Storage
 
             if (File.Exists(targetFullPath))
                 File.Delete(targetFullPath);
+
+            return Task.CompletedTask;
         }
     }
 }

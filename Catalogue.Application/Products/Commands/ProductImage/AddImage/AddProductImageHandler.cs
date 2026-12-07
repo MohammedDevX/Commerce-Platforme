@@ -46,7 +46,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
 
             product.AddImage(fileKey, command.ContentType, command.Size);
 
-            await _fileStorage.SaveAsync(command.Content, command.FileName, fileKey, ct);
+            await _fileStorage.SaveAsync(new ImageUpload(command.Content, command.ContentType, command.FileName, command.Size, fileKey), ct);
 
             try
             {
@@ -54,7 +54,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
             }
             catch (Exception)
             {
-                _fileStorage.Delete(fileKey);
+                await _fileStorage.Delete(fileKey, ct);
                 // Log the exception 
                 throw;
             }

@@ -30,7 +30,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
             var fileKey = product.RemoveImage(command.ImageId);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            _fileStorage.Delete(fileKey);
+            await _fileStorage.Delete(fileKey, ct);
         }
     }
 }

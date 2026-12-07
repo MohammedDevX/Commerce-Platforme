@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="src\Dtos\Responses\" />
+    <Folder Include="src\Modules\Catalogue\Dtos\Responses\" />
   </ItemGroup>
 
 </Project>

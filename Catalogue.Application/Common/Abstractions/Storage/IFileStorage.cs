@@ -2,7 +2,7 @@
 {
     public interface IFileStorage
     {
-        public Task SaveAsync(Stream content, string fileName, string fileKey, CancellationToken ct);
-        public void Delete(string fileKey);
+        public Task SaveAsync(ImageUpload imageUploadInfos, CancellationToken ct);
+        public Task Delete(string fileKey, CancellationToken ct);
     }
 }

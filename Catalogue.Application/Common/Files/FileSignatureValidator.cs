@@ -1,13 +1,10 @@
 ﻿using Catalogue.Application.Common.Options;
-using Catalogue.Domaine.Entities;
-using FluentValidation;
 using Microsoft.Extensions.Options;
 
 namespace Catalogue.Application.Common.Files
 {
-    public class FileSignatureValidator : AbstractValidator<Product>
+    public class FileSignatureValidator
     {
-
         private readonly HashSet<string> _allowedExtensions;
         private readonly FileSignatureDefinitions _fileSignatureDefinitions;
 

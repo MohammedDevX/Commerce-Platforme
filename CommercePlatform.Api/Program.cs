@@ -29,6 +29,7 @@ using Scalar.AspNetCore;
 using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 using Catalogue.Application.Common.Files;
 using Minio;
+using Catalogue.Application.Products.Queries.ProductImage.GetProductImage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,23 +55,27 @@ builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
 // Queries
 builder.Services.AddScoped<IProductQueries, ProductQueries>();
 builder.Services.AddScoped<ICompanyQueries, CompanyQueries>();
+builder.Services.AddScoped<IProductImageQuery, ProductImageQuery>();
 
 // Storage
-builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+//builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+builder.Services.AddScoped<IFileStorage, MinioFileStorage>();
 builder.Services.AddScoped<FileMetadataValidator>();
 builder.Services.AddScoped<FileSignatureValidator>();
 builder.Services.AddSingleton<FileSignatureDefinitions>();
+builder.Services.AddScoped<IReadable, MinioFileStorage>();
 
-string minioEndpoint = builder.Configuration.GetValue<string>("Minio:Endpoint")
-    ?? throw new InvalidOperationException("Minio endpoint is missing");
-string minioAccessKey = builder.Configuration.GetValue<string>("Minio:AccessKey")
-    ?? throw new InvalidOperationException("Minio access key is missing");
-string minioSecretKey = builder.Configuration.GetValue<string>("Minio:SecretKey")
-    ?? throw new InvalidOperationException("Minio secret key is missing");
+// Minio
+var minioOptions = builder.Configuration
+    .GetSection(MinioStorageOptions.SectionName)
+    .Get<MinioStorageOptions>()
+    ?? throw new InvalidOperationException("Minio configuration is missing");
+
 builder.Services.AddMinio(configureClient =>
 {
-    configureClient.WithEndpoint(minioEndpoint)
-    .WithCredentials(minioAccessKey, minioSecretKey)
+    configureClient.WithEndpoint(minioOptions.Endpoint)
+    .WithCredentials(minioOptions.AccessKey, minioOptions.SecretKey)
+    .WithSSL(minioOptions.UseSSL)
     .Build();
 });
 
@@ -93,6 +98,7 @@ builder.Services.AddScoped<DesactivateProductHandler>();
 builder.Services.AddScoped<AddProductImageHandler>();
 builder.Services.AddScoped<DeleteProductImageHandler>();
 builder.Services.AddScoped<SetPrimaryImageHandler>();
+builder.Services.AddScoped<GetProductImageByIdHandler>();
 
 // Handlers - ProductVariant
 builder.Services.AddScoped<CreateProductVariantHandler>();
@@ -107,7 +113,7 @@ builder.Services.AddOptions<ImageStorageRulesOptions>()
     .ValidateOnStart();
 
 builder.Services.AddOptions<MinioStorageOptions>()
-    .Bind(builder.Configuration.GetSection(ImageStorageRulesOptions.SectionName))
+    .Bind(builder.Configuration.GetSection(MinioStorageOptions.SectionName))
     .ValidateOnStart();
 
 var app = builder.Build();

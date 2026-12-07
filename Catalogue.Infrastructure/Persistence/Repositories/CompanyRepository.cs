@@ -7,6 +7,7 @@ namespace Catalogue.Infrastructure.Persistence.Repositories
     public class CompanyRepository : ICompanyRepository
     {
         private readonly CatalogueDbContext _context;
+
         public CompanyRepository(CatalogueDbContext context)
         {
             _context = context;

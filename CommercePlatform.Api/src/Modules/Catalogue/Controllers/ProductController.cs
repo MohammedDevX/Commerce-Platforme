@@ -8,7 +8,7 @@ using Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage;
 using Catalogue.Application.Products.Commands.Update;
 using Catalogue.Application.Products.Queries.GetProductById;
 using Catalogue.Application.Products.Queries.GetProducts;
-using CommercePlatform.Api.src.Dtos.Requests.Products;
+using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Products;
 using Microsoft.AspNetCore.Mvc;
 
 

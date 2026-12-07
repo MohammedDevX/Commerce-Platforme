@@ -1,5 +1,4 @@
 ﻿using Catalogue.Domaine.Entities;
-using System.Runtime.InteropServices;
 
 namespace Catalogue.Application.Common.Abstractions.Persistence.Repositories
 {

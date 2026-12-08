@@ -58,8 +58,8 @@ builder.Services.AddScoped<ICompanyQueries, CompanyQueries>();
 builder.Services.AddScoped<IProductImageQuery, ProductImageQuery>();
 
 // Storage
-//builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
-builder.Services.AddScoped<IFileStorage, MinioFileStorage>();
+builder.Services.AddKeyedScoped<IFileStorage, LocalFileStorage>("Local");
+builder.Services.AddKeyedScoped<IFileStorage, MinioFileStorage>("Minio");
 builder.Services.AddScoped<FileMetadataValidator>();
 builder.Services.AddScoped<FileSignatureValidator>();
 builder.Services.AddSingleton<FileSignatureDefinitions>();
@@ -115,6 +115,12 @@ builder.Services.AddOptions<ImageStorageRulesOptions>()
 builder.Services.AddOptions<MinioStorageOptions>()
     .Bind(builder.Configuration.GetSection(MinioStorageOptions.SectionName))
     .ValidateOnStart();
+
+
+builder.Services.AddOptions<DefaultStorageStrategyOption>()
+    .Bind(builder.Configuration.GetSection(DefaultStorageStrategyOption.SectionName))
+    .ValidateOnStart();
+
 
 var app = builder.Build();
 

@@ -144,6 +144,9 @@ namespace Catalogue.Domaine.Entities
             var image = _images.FirstOrDefault(i => i.Id == imageId)
                 ?? throw new NotFoundException(nameof(ProductImage), imageId);
 
+            if (image.IsPrimary is true)
+                throw new ArgumentException($"You can't delete primary image with id : {imageId}");
+
             _images.Remove(image);
 
             return image.FileKey;

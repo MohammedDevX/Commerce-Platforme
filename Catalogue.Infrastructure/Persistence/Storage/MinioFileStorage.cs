@@ -1,11 +1,8 @@
 ﻿using Catalogue.Application.Common.Abstractions.Storage;
-using Catalogue.Application.Common.Exceptions;
 using Catalogue.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
-using Minio.Exceptions;
-using System.Drawing.Imaging;
 
 namespace Catalogue.Infrastructure.Persistence.Storage
 {

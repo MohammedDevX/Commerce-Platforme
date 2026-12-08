@@ -2,7 +2,10 @@
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
 using Catalogue.Application.Common.Abstractions.Storage;
 using Catalogue.Application.Common.Exceptions;
+using Catalogue.Application.Common.Options;
 using Catalogue.Domaine.Entities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
 {
@@ -11,15 +14,20 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
         private readonly IProductRepository _productRepository;
         private readonly IFileStorage _fileStorage;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly DefaultStorageStrategyOption _options;
+        private readonly IServiceProvider _serviceProvider;
 
         public DeleteProductImageHandler(
             IProductRepository productRepository,
             IUnitOfWork unitOfWork,
-            IFileStorage fileStorage)
+            IOptions<DefaultStorageStrategyOption> options,
+            IServiceProvider serviceProvider)
         {
             _productRepository = productRepository;
-            _fileStorage = fileStorage;
             _unitOfWork = unitOfWork;
+            _options = options.Value;
+            _serviceProvider = serviceProvider;
+            _fileStorage = _serviceProvider.GetRequiredKeyedService<IFileStorage>(_options.Strategy);
         }
 
         public async Task HandleAsync(DeleteProductImageCommand command, CancellationToken ct)

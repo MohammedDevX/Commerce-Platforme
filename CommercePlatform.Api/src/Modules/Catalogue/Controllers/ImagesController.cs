@@ -3,7 +3,6 @@ using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 using Catalogue.Application.Products.Queries.ProductImage.GetProductImage;
 using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Uploads;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Cryptography.X509Certificates;
 
 namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 {
@@ -57,7 +56,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<ActionResult> Delete(Guid id, DeleteFileRequestDto dto, CancellationToken ct)
+        public async Task<ActionResult> Delete(Guid id, [FromQuery] DeleteFileRequestDto dto, CancellationToken ct)
         {
             var command = new DeleteProductImageCommand(id, dto.ImageId);
             await _deleteImageHandler.HandleAsync(command, ct);

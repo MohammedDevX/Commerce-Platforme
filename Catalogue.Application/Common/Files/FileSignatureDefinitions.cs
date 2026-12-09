@@ -10,10 +10,10 @@ namespace Catalogue.Application.Common.Files
     /// </summary>
     public sealed class FileSignatureDefinitions
     {
-        private readonly SignatureSegment _jpgSegment = new(0, [0xFF, 0xD8, 0xFF]); // Valid for .jpg et .jpeg
-        private readonly FrozenDictionary<string, FileSignatureDefinition> _definitions;
+        private static readonly SignatureSegment _jpgSegment = new(0, [0xFF, 0xD8, 0xFF]); // Valid for .jpg et .jpeg
+        private static readonly FrozenDictionary<string, FileSignatureDefinition> _definitions;
 
-        public FileSignatureDefinitions()
+        static FileSignatureDefinitions()
         {
             FileSignatureDefinition[] definitions = [
                 new(".jpg", [_jpgSegment]),
@@ -23,7 +23,7 @@ namespace Catalogue.Application.Common.Files
                     new(8, [(byte)'W', (byte)'E', (byte)'B', (byte)'P'])
                 ])
             ];
-            _definitions = definitions.ToFrozenDictionary(d => d.Extension);
+            _definitions = definitions.ToFrozenDictionary(d => d.Extension, StringComparer.OrdinalIgnoreCase);
         }
 
         public bool TryGetSignatureDefinition(

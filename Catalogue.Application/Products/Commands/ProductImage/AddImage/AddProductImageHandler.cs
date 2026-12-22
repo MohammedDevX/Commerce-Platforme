@@ -7,40 +7,28 @@ using Catalogue.Application.Common.Generators;
 using Catalogue.Application.Common.IO;
 using Catalogue.Application.Common.Options;
 using Catalogue.Domaine.Entities;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
 {
-    public class AddProductImageHandler
+    public class AddProductImageHandler(
+        IUnitOfWork unitOfWork,
+        IProductRepository productRepository,
+        FileMetadataValidator fileUploadValidator,
+        FileSignatureValidator fileSignatureValidator,
+        FileSignatureDefinitions fileSignatureDefinitions,
+        IOptions<DefaultStorageStrategyOption> options,
+        IFileStorageResolver resolver
+            )
     {
-        private readonly IFileStorage _fileStorage;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IProductRepository _productRepository;
-        private readonly FileMetadataValidator _fileUploadValidator;
-        private readonly FileSignatureValidator _fileSignatureValidator;
-        private readonly FileSignatureDefinitions _fileSignatureDefinitions;
-        private readonly DefaultStorageStrategyOption _options;
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
+        private readonly IProductRepository _productRepository = productRepository;
+        private readonly FileMetadataValidator _fileUploadValidator = fileUploadValidator;
+        private readonly FileSignatureValidator _fileSignatureValidator = fileSignatureValidator;
+        private readonly FileSignatureDefinitions _fileSignatureDefinitions = fileSignatureDefinitions;
+        private readonly DefaultStorageStrategyOption _options = options.Value;
+        private readonly IFileStorageResolver _resolver = resolver;
 
-        public AddProductImageHandler(
-            IUnitOfWork unitOfWork,
-            IProductRepository productRepository,
-            FileMetadataValidator fileUploadValidator,
-            FileSignatureValidator fileSignatureValidator,
-            FileSignatureDefinitions fileSignatureDefinitions,
-            IOptions<DefaultStorageStrategyOption> options,
-            IServiceProvider serviceProvider)
-        {
-            _unitOfWork = unitOfWork;
-            _productRepository = productRepository;
-            _fileUploadValidator = fileUploadValidator;
-            _fileSignatureValidator = fileSignatureValidator;
-            _fileSignatureDefinitions = fileSignatureDefinitions;
-            _options = options.Value;
-            _serviceProvider = serviceProvider;
-            _fileStorage = _serviceProvider.GetRequiredKeyedService<IFileStorage>(_options.Strategy);
-        }
         public async Task Handle(AddProductImageCommand command, CancellationToken ct)
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct)
@@ -63,7 +51,8 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
 
             product.AddImage(fileKey, command.ContentType, command.Size);
 
-            await _fileStorage.SaveAsync(new ImageUpload(command.Content, command.ContentType, command.FileName, command.Size, fileKey), ct);
+            var fileStorage = _resolver.Resolve(_options.Strategy);
+            await fileStorage.SaveAsync(new ImageUpload(command.Content, command.ContentType, command.FileName, command.Size, fileKey), ct);
 
             try
             {
@@ -71,7 +60,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
             }
             catch (Exception)
             {
-                await _fileStorage.Delete(fileKey, ct);
+                await fileStorage.Delete(fileKey, ct);
                 // Log the exception 
                 throw;
             }

@@ -60,6 +60,7 @@ builder.Services.AddScoped<IProductImageQuery, ProductImageQuery>();
 // Storage
 builder.Services.AddKeyedScoped<IFileStorage, LocalFileStorage>("Local");
 builder.Services.AddKeyedScoped<IFileStorage, MinioFileStorage>("Minio");
+builder.Services.AddScoped<IFileStorageResolver, FileStorageResolver>();
 builder.Services.AddScoped<FileMetadataValidator>();
 builder.Services.AddScoped<FileSignatureValidator>();
 builder.Services.AddSingleton<FileSignatureDefinitions>();
@@ -119,6 +120,7 @@ builder.Services.AddOptions<MinioStorageOptions>()
 
 builder.Services.AddOptions<DefaultStorageStrategyOption>()
     .Bind(builder.Configuration.GetSection(DefaultStorageStrategyOption.SectionName))
+    .Validate(o => o.Strategy is "Local" or "Minio", "Strategy is invalid")
     .ValidateOnStart();
 
 

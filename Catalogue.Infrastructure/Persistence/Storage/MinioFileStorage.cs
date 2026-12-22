@@ -3,6 +3,7 @@ using Catalogue.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
+using Minio.Exceptions;
 
 namespace Catalogue.Infrastructure.Persistence.Storage
 {
@@ -22,62 +23,87 @@ namespace Catalogue.Infrastructure.Persistence.Storage
 
         public async Task SaveAsync(ImageUpload imageUpload, CancellationToken ct)
         {
-            // Ensure that minio contains current bucket 
-
-            var bucket = new BucketExistsArgs().WithBucket(_bucketName);
-            if (!await _minio.BucketExistsAsync(bucket, ct))
+            try
             {
-                await _minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(_bucketName), ct);
+                // Ensure that minio contains current bucket 
+
+                var bucket = new BucketExistsArgs().WithBucket(_bucketName);
+                if (!await _minio.BucketExistsAsync(bucket, ct))
+                {
+                    await _minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(_bucketName), ct);
+                }
+
+                if (string.IsNullOrWhiteSpace(imageUpload.ContentType))
+                    throw new ArgumentException("ContentType is not valid");
+
+                if (string.IsNullOrWhiteSpace(imageUpload.FileName))
+                    throw new ArgumentException("FileName is not valid");
+
+                // Upload file in minio
+                var fileObject = new PutObjectArgs()
+                    .WithBucket(_bucketName)
+                    .WithContentType(imageUpload.ContentType)
+                    .WithObjectSize(imageUpload.FileSize)
+                    .WithStreamData(imageUpload.Content)
+                    .WithObject(imageUpload.FileKey);
+
+                await _minio.PutObjectAsync(fileObject, ct);
+            } catch (MinioException ex)
+            {
+                Console.WriteLine(ex.Message);
+                // Log
             }
-
-            if (string.IsNullOrWhiteSpace(imageUpload.ContentType))
-                throw new ArgumentException("ContentType is not valid");
-
-            if (string.IsNullOrWhiteSpace(imageUpload.FileName))
-                throw new ArgumentException("FileName is not valid");
-
-            // Upload file in minio
-            var fileObject = new PutObjectArgs()
-                .WithBucket(_bucketName)
-                .WithContentType(imageUpload.ContentType)
-                .WithObjectSize(imageUpload.FileSize)
-                .WithStreamData(imageUpload.Content)
-                .WithObject(imageUpload.FileKey);
-
-            await _minio.PutObjectAsync(fileObject, ct);
         }
 
         public async Task Delete(string fileKey, CancellationToken ct)
         {
-            var statArgs = new StatObjectArgs()
+            try
+            {
+                var statArgs = new StatObjectArgs()
                 .WithBucket(_bucketName)
                 .WithObject(fileKey);
 
-            // Verify if bucket and object exists, of not ot throws exception
-            await _minio.StatObjectAsync(statArgs, ct).ConfigureAwait(false);
+                // Verify if bucket and object exists, of not ot throws exception
+                await _minio.StatObjectAsync(statArgs, ct).ConfigureAwait(false);
 
-            var removeObject = new RemoveObjectArgs()
-                .WithBucket(_bucketName)
-                .WithObject(fileKey);
+                var removeObject = new RemoveObjectArgs()
+                    .WithBucket(_bucketName)
+                    .WithObject(fileKey);
 
-            await _minio.RemoveObjectAsync(removeObject, ct);
+                await _minio.RemoveObjectAsync(removeObject, ct);
+            } catch (MinioException ex)
+            {
+                Console.WriteLine(ex.Message);
+                // Log
+            }
         }
 
         public async Task<string> GetAccessUrlAsync(string fileKey, CancellationToken ct)
         {
-            var statArgs = new StatObjectArgs()
-                .WithBucket(_bucketName)
-                .WithObject(fileKey);
+            string presignedUrl = string.Empty;
+            try
+            {
+                var statArgs = new StatObjectArgs()
+                    .WithBucket(_bucketName)
+                    .WithObject(fileKey);
 
-            // Verify if bucket and object exists, of not ot throws exception
-            await _minio.StatObjectAsync(statArgs, ct).ConfigureAwait(false);
+                // Verify if bucket and object exists, of not ot throws exception
+                await _minio.StatObjectAsync(statArgs, ct).ConfigureAwait(false);
 
-            var args = new PresignedGetObjectArgs()
-                .WithBucket(_bucketName)
-                .WithObject(fileKey)
-                .WithExpiry(5000);
+                var args = new PresignedGetObjectArgs()
+                    .WithBucket(_bucketName)
+                    .WithObject(fileKey)
+                    .WithExpiry(5000);
 
-            return await _minio.PresignedGetObjectAsync(args);
+                presignedUrl = await _minio.PresignedGetObjectAsync(args);
+            }
+            catch (MinioException ex)
+            {
+                Console.WriteLine(ex.Message);
+                // Add logs when integrate it
+            }
+
+            return presignedUrl;
         }
     }
 }

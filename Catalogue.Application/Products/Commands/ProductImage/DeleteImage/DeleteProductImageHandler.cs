@@ -6,28 +6,28 @@ using Catalogue.Application.Common.Options;
 using Catalogue.Domaine.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using System.Security.AccessControl;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
 {
     public class DeleteProductImageHandler
     {
         private readonly IProductRepository _productRepository;
-        private readonly IFileStorage _fileStorage;
         private readonly IUnitOfWork _unitOfWork;
         private readonly DefaultStorageStrategyOption _options;
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IFileStorageResolver _resolver;
 
         public DeleteProductImageHandler(
             IProductRepository productRepository,
             IUnitOfWork unitOfWork,
             IOptions<DefaultStorageStrategyOption> options,
-            IServiceProvider serviceProvider)
+            IServiceProvider serviceProvider,
+            IFileStorageResolver resolver)
         {
             _productRepository = productRepository;
             _unitOfWork = unitOfWork;
             _options = options.Value;
-            _serviceProvider = serviceProvider;
-            _fileStorage = _serviceProvider.GetRequiredKeyedService<IFileStorage>(_options.Strategy);
+            _resolver = resolver;
         }
 
         public async Task HandleAsync(DeleteProductImageCommand command, CancellationToken ct)
@@ -38,7 +38,8 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
             var fileKey = product.RemoveImage(command.ImageId);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            await _fileStorage.Delete(fileKey, ct);
+            var fileStorage = _resolver.Resolve(_options.Strategy);
+            await fileStorage.Delete(fileKey, ct);
         }
     }
 }

@@ -8,13 +8,13 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ImagesController : ControllerBase
+    public class UploadImagesController : ControllerBase
     {
         private readonly AddProductImageHandler _uploadImageHandler;
         private readonly DeleteProductImageHandler _deleteImageHandler;
         private readonly GetProductImageByIdHandler _getProductImageHandler;
 
-        public ImagesController(
+        public UploadImagesController(
             AddProductImageHandler uploadImageHandler,
             DeleteProductImageHandler deleteImageHandler,
             GetProductImageByIdHandler getProductImageHandler)

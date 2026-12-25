@@ -1,4 +1,4 @@
-﻿namespace Catalogue.Infrastructure.Options
+﻿namespace Catalogue.Application.Common.Options
 {
     public sealed class MinioStorageOptions
     {

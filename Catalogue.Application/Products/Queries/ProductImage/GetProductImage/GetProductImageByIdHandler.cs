@@ -1,25 +1,27 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
 using Catalogue.Application.Common.Abstractions.Storage;
-using Catalogue.Application.Common.Exceptions;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Products.Queries.ProductImage.GetProductImage
 {
     public class GetProductImageByIdHandler(
-        IProductImageQuery _productImageQuery,
-        IReadable _readable
+        IProductImageQuery productImageQuery,
+        IReadable readable
     )
     {
-
-        public async Task<string> HandleAsync(GetProductImageByIdRequest request, CancellationToken ct)
+        public async Task<Result<string>> HandleAsync(GetProductImageByIdRequest request, CancellationToken ct)
         {
-            var image = await _productImageQuery.GetByIdAsync(request.ImageId, ct)
-                ?? throw new NotFoundException(nameof(ProductImage), request.ImageId);
+            var image = await productImageQuery.GetByIdAsync(request.ImageId, ct);
+            if (image is null)
+                return Result<string>.Fail(ApplicationErrors.NotFound("ProductImage", request.ImageId));
 
-            string presignedUrl = await _readable.GetAccessUrlAsync(image.FileKey, ct);
+            string presignedUrl = await readable.GetAccessUrlAsync(image.FileKey, ct);
             if (string.IsNullOrWhiteSpace(presignedUrl))
-                throw new InvalidOperationException("Presigned url format is invalid");
+                return Result<string>.Fail(
+                    ApplicationErrors.Validation("ProductImage.PresignedUrl.Invalid", "Presigned url format is invalid"));
 
-            return presignedUrl;
+            return Result<string>.Success(presignedUrl);
         }
     }
 }

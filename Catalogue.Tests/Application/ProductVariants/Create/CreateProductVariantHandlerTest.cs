@@ -1,6 +1,5 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
 using Catalogue.Application.ProductVariants.Commands.Create;
 using Catalogue.Domaine.Entities;
 using Catalogue.Domaine.Entities.ValueObjects;
@@ -22,8 +21,10 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
         [Fact]
         public async Task CreateProductVariant_Handle_Async()
         {
-            Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            Company company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            Product product = productResult.Value!;
             Sku sku = new("razor_mouse_101");
             Money price = new(150m);
             CreateProductVariantCommand command = new(product.Id, price.Price, sku.SKU);
@@ -31,8 +32,9 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
             _productRepository.Setup(p => p.GetProductByIdAsync(product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(product);
             _productVariantRepository.Setup(v => v.ExistsSkuForProductAsync(sku.SKU, product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-            await _handler.Handle(command, CancellationToken.None);
+            var result = await _handler.Handle(command, CancellationToken.None);
 
+            Assert.True(result.IsSuccess);
             Assert.Single(product.ProductVariants);
             Assert.Equal("RAZOR_MOUSE_101", product.ProductVariants.First().SKU.SKU);
             Assert.Equal(price.Price, product.ProductVariants.First().Price.Price);
@@ -41,9 +43,10 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
         }
 
         [Fact]
-        public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Product_Doesnt_ExisteAsync()
+        public async Task Should_Return_Failure_And_Dont_Add_Variant_If_Product_Doesnt_ExisteAsync()
         {
-            Company company = new("Razor");
+            var companyResult = Company.Create("Razor");
+            Company company = companyResult.Value!;
             Sku sku = new("razor_mouse_101");
             Money price = new(150m);
             CreateProductVariantCommand command = new(Guid.NewGuid(), price.Price, sku.SKU);
@@ -51,15 +54,20 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
             _productRepository.Setup(p => p.GetProductByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync((Product?)null);
             _productVariantRepository.Setup(v => v.ExistsSkuForProductAsync(sku.SKU, Guid.Empty, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-            await Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("Product.NotFound", result.Error.Code);
             _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
-        public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Sku_Already_Existe_Async()
+        public async Task Should_Return_Failure_And_Dont_Add_Variant_If_Sku_Already_Existe_Async()
         {
-            Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            Company company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            Product product = productResult.Value!;
             Sku sku = new("razor_mouse_101");
             Money price = new(150m);
             CreateProductVariantCommand command = new(product.Id, price.Price, sku.SKU);
@@ -67,40 +75,53 @@ namespace Catalogue.Tests.Application.ProductVariants.Create
             _productRepository.Setup(p => p.GetProductByIdAsync(product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(product);
             _productVariantRepository.Setup(v => v.ExistsSkuForProductAsync(sku.SKU, product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-            await Assert.ThrowsAsync<ConflictException>(() => _handler.Handle(command, CancellationToken.None));
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ProductVariant.Sku.Conflict", result.Error.Code);
             Assert.Empty(product.ProductVariants);
             _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
-        public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Price_Is_Invalid_Async()
+        public async Task Should_Return_Failure_And_Dont_Add_Variant_If_Price_Is_Invalid_Async()
         {
-            Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            Company company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            Product product = productResult.Value!;
             Sku sku = new("razor_mouse_101");
             CreateProductVariantCommand command = new(product.Id, -150m, sku.SKU);
 
             _productRepository.Setup(p => p.GetProductByIdAsync(product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(product);
             _productVariantRepository.Setup(v => v.ExistsSkuForProductAsync(sku.SKU, product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-            await Assert.ThrowsAsync<ArgumentException>(() => _handler.Handle(command, CancellationToken.None));
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ProductVariant.Input.Invalid", result.Error.Code);
             Assert.Empty(product.ProductVariants);
             _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
-        public async Task Should_Throw_Exception_And_Dont_Add_Variant_If_Sku_Is_Invalid_Async()
+        public async Task Should_Return_Failure_And_Dont_Add_Variant_If_Sku_Is_Invalid_Async()
         {
-            Company company = new("Razor");
-            Product product = new(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            Company company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            Product product = productResult.Value!;
             Money price = new(140m);
-            string sku = "razor*;:²  _mouse_101";
+            string sku = "razor*;:�  _mouse_101";
             CreateProductVariantCommand command = new(product.Id, price.Price, sku);
 
             _productRepository.Setup(p => p.GetProductByIdAsync(product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(product);
             _productVariantRepository.Setup(v => v.ExistsSkuForProductAsync(sku, product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-            await Assert.ThrowsAsync<ArgumentException>(() => _handler.Handle(command, CancellationToken.None));
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ProductVariant.Input.Invalid", result.Error.Code);
             Assert.Empty(product.ProductVariants);
             _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }

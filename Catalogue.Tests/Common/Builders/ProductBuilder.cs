@@ -51,18 +51,28 @@ namespace Catalogue.Tests.Common.Builders
 
         public Product Build()
         {
-            var product = new Product(_CompanyId, _Name, _Description, _BrandId);
+            var result = Product.Create(_CompanyId, _Name, _Description, _BrandId);
+            if (result.IsFailure)
+                throw new InvalidOperationException(result.Error.Message);
+
+            var product = result.Value!;
 
             if (_Variants.Count > 0)
             {
                 foreach (var item in _Variants)
                 {
-                    product.AddProductVariant(new Money(item.price), new Sku(item.sku));
+                    var variantResult = product.AddProductVariant(new Money(item.price), new Sku(item.sku));
+                    if (variantResult.IsFailure)
+                        throw new InvalidOperationException(variantResult.Error.Message);
                 }
             }
 
             if (_InActive)
-                product.DesactivateProduct();
+            {
+                var deactivateResult = product.DesactivateProduct();
+                if (deactivateResult.IsFailure)
+                    throw new InvalidOperationException(deactivateResult.Error.Message);
+            }
 
             return product;
         }

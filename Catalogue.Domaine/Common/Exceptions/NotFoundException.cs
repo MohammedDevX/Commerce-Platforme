@@ -1,4 +1,4 @@
-﻿namespace Catalogue.Domaine.Entities.Exceptions
+﻿namespace Catalogue.Domaine.Common.Exceptions
 {
     public class NotFoundException : Exception
     {

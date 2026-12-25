@@ -48,12 +48,14 @@ namespace Catalogue.Tests.Integration.Products.Queries
 
             var result = await handler.Handle(query, ct);
 
-            Assert.NotEmpty(result.items);
-            Assert.Equal(6, result.totalCount);
-            Assert.Equal(5, result.TotalItems);
-            Assert.True(result.HasNext);
-            Assert.False(result.HasPrevious);
-            Assert.Equal(2, result.TotalPages);
+            Assert.True(result.IsSuccess);
+            var page = result.Value!;
+            Assert.NotEmpty(page.items);
+            Assert.Equal(6, page.totalCount);
+            Assert.Equal(5, page.TotalItems);
+            Assert.True(page.HasNext);
+            Assert.False(page.HasPrevious);
+            Assert.Equal(2, page.TotalPages);
 
             await transaction.RollbackAsync(ct);
         }
@@ -66,7 +68,10 @@ namespace Catalogue.Tests.Integration.Products.Queries
             var handler = new GetProductsHandler(new ProductQueries(context));
             var query = new GetProductsQuery(5, 0);
 
-            await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(query, ct));
+            var result = await handler.Handle(query, ct);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("GetProducts.PageNumber.Invalid", result.Error.Code);
         }
 
         [Theory]
@@ -79,7 +84,10 @@ namespace Catalogue.Tests.Integration.Products.Queries
             var handler = new GetProductsHandler(new ProductQueries(context));
             var query = new GetProductsQuery(pageSize, 5);
 
-            await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(query, ct));
+            var result = await handler.Handle(query, ct);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("GetProducts.PageSize.Invalid", result.Error.Code);
         }
 
         [Fact]
@@ -110,9 +118,10 @@ namespace Catalogue.Tests.Integration.Products.Queries
 
             var result = await handler.Handle(query, ct);
 
+            Assert.True(result.IsSuccess);
             Assert.Equal(
                 new[] { "ASUS PRO", "HP ELIT BOOK", "HP ELIT BOOK PRO", "LOGITECH 101", "MSI PREDATOR" },
-                result.items.Select(i => i.Name)
+                result.Value!.items.Select(i => i.Name)
             );
 
             await transaction.RollbackAsync(ct);

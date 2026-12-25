@@ -24,7 +24,6 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             _getProductImageHandler = getProductImageHandler;
         }
 
-
         [HttpPost("{id}")]
         public async Task<ActionResult> UploadImage(
             Guid id,
@@ -40,41 +39,29 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
                 request.File.Length
             );
 
-            await _uploadImageHandler.Handle(command, ct);
+            var result = await _uploadImageHandler.Handle(command, ct);
+            if (result.IsFailure)
+                return result.ToActionResult();
 
-            //return CreatedAtAction()
             return Ok();
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult> Get(Guid id, CancellationToken ct)
+        public async Task<ActionResult<string>> Get(Guid id, CancellationToken ct)
         {
             var request = new GetProductImageByIdRequest(id);
-            string accessUrl = await _getProductImageHandler.HandleAsync(request, ct);
+            var result = await _getProductImageHandler.HandleAsync(request, ct);
 
-            return Ok(accessUrl);
+            return result.ToActionResult();
         }
 
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(Guid id, [FromQuery] DeleteFileRequestDto dto, CancellationToken ct)
         {
             var command = new DeleteProductImageCommand(id, dto.ImageId);
-            await _deleteImageHandler.HandleAsync(command, ct);
+            var result = await _deleteImageHandler.HandleAsync(command, ct);
 
-            return NoContent();
+            return result.ToActionResult();
         }
-
-        //[HttpPost]
-        //public async Task<ActionResult> UploadImage(IFormFile image)
-        //{
-        //    string imagesDirectoryPath = Path.Combine(Directory.GetCurrentDirectory(), "Images");
-        //    Directory.CreateDirectory(imagesDirectoryPath);
-        //    string imageName = Path.GetFileName(image.FileName);
-        //    string imageExtension = Path.GetExtension(imageName).ToLowerInvariant();
-        //    string imagePath = Path.Combine($@"{imagesDirectoryPath}\{Guid.NewGuid()}{imageExtension}");
-        //    using var stream = new FileStream(imagePath, FileMode.Create, FileAccess.Write);
-        //    await image.CopyToAsync(stream);
-        //    return Ok(new { stream.Name, stream.Length});
-        //}
     }
 }

@@ -1,5 +1,5 @@
 ﻿using Catalogue.Application.Common.Abstractions.Storage;
-using Catalogue.Infrastructure.Options;
+using Catalogue.Application.Common.Options;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
@@ -52,6 +52,7 @@ namespace Catalogue.Infrastructure.Persistence.Storage
             {
                 Console.WriteLine(ex.Message);
                 // Log
+                throw;
             }
         }
 
@@ -75,6 +76,7 @@ namespace Catalogue.Infrastructure.Persistence.Storage
             {
                 Console.WriteLine(ex.Message);
                 // Log
+                throw;
             }
         }
 
@@ -101,6 +103,7 @@ namespace Catalogue.Infrastructure.Persistence.Storage
             {
                 Console.WriteLine(ex.Message);
                 // Add logs when integrate it
+                throw;
             }
 
             return presignedUrl;

@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Domaine.Entities;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Products.Commands.Activate
 {
@@ -16,14 +16,19 @@ namespace Catalogue.Application.Products.Commands.Activate
             _unitOfWork = unitOfWork;
         }
 
-        public async Task Handle(ActivateProductCommand command, CancellationToken ct)
+        public async Task<Result> Handle(ActivateProductCommand command, CancellationToken ct)
         {
-            var product = await _productRepository.GetProductByIdAsync(command.Id, ct)
-                ?? throw new NotFoundException(nameof(Product), command.Id);
+            var product = await _productRepository.GetProductByIdAsync(command.Id, ct);
+            if (product is null)
+                return Result.Fail(ApplicationErrors.NotFound("Product", command.Id));
 
-            product.ActivateProduct();
+            var result = product.ActivateProduct();
+            if (result.IsFailure)
+                return result;
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            return Result.Success();
         }
     }
 }

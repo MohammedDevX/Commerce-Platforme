@@ -1,6 +1,4 @@
-﻿using System.Security.Permissions;
-
-namespace Catalogue.Infrastructure.Options
+﻿namespace Catalogue.Application.Common.Options
 {
     public sealed class ImageStorageOptions
     {

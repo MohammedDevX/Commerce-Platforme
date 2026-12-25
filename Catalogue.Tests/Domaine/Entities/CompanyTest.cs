@@ -7,42 +7,31 @@ namespace Catalogue.Tests.Domaine.Entities
         [Fact]
         public void Company_Name_Validation_Test()
         {
-            string name = "Facebook";
-            Company company = new(name);
-            Assert.Equal("Facebook", company.Name);
+            var result = Company.Create("Facebook");
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("Facebook", result.Value!.Name);
         }
 
         [Fact]
         public void Should_Company_Name_Doesnt_Contain_Spaces_Test()
         {
-            string name = " Facebook ";
-            Company company = new(name);
-            Assert.Equal("Facebook", company.Name);
+            var result = Company.Create(" Facebook ");
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("Facebook", result.Value!.Name);
         }
-
-        //[Fact]
-        //public void Should_Throw_Exception_If_Company_Name_Is_Empty_Test()
-        //{
-        //    string name = "";
-        //    var exception = Assert.Throws<ArgumentException>(() => new Company(name));
-        //    Assert.Equal("The name cannot be empty", exception.Message);
-        //}
-
-        //[Fact]
-        //public void Should_Throw_Exception_If_Company_Name_Is_Null_Test()
-        //{
-        //    string name = null;
-        //    var exception = Assert.Throws<ArgumentException>(() => new Company(name));
-        //    Assert.Equal("The name cannot be empty", exception.Message);
-        //}
 
         [Theory]
         [InlineData("    ")]
         [InlineData(null)]
         [InlineData("")]
-        public void Should_Throw_Exception_If_Company_Name_Contain_Only_Spaces_Or_Is_Empty_Or_Is_Null_Test(string name)
+        public void Should_Fail_If_Company_Name_Contain_Only_Spaces_Or_Is_Empty_Or_Is_Null_Test(string name)
         {
-            var exception = Assert.Throws<ArgumentException>(() => new Company(name));
+            var result = Company.Create(name);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("Company.Name.Required", result.Error.Code);
         }
     }
 }

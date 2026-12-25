@@ -1,6 +1,6 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Domaine.Entities;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Companies.Queries.GetCompanyById
 {
@@ -13,10 +13,13 @@ namespace Catalogue.Application.Companies.Queries.GetCompanyById
             _companyQueries = companyQueries;
         }
 
-        public async Task<CompanyDetailsDto> Handle(GetCompanyByIdQuery command, CancellationToken ct)
+        public async Task<Result<CompanyDetailsDto>> Handle(GetCompanyByIdQuery query, CancellationToken ct)
         {
-            return await _companyQueries.GetCompanyByIdAsync(command.Id, ct) 
-                ?? throw new NotFoundException(nameof(Company), command.Id);
+            var company = await _companyQueries.GetCompanyByIdAsync(query.Id, ct);
+            if (company is null)
+                return Result<CompanyDetailsDto>.Fail(ApplicationErrors.NotFound("Company", query.Id));
+
+            return Result<CompanyDetailsDto>.Success(company);
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Domaine.Entities;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Companies.Commands.Deactivate
 {
@@ -16,14 +16,19 @@ namespace Catalogue.Application.Companies.Commands.Deactivate
             _unitOfWork = unitOfWork;
         }
 
-        public async Task Handle(DeactivateCompanyCommand command, CancellationToken ct)
+        public async Task<Result> Handle(DeactivateCompanyCommand command, CancellationToken ct)
         {
-            var company = await _companyRepository.GetCompanyByIdAsync(command.Id, ct)
-                ?? throw new NotFoundException(nameof(Company), command.Id);
+            var company = await _companyRepository.GetCompanyByIdAsync(command.Id, ct);
+            if (company is null)
+                return Result.Fail(ApplicationErrors.NotFound("Company", command.Id));
 
-            company.Deactivate();
+            var result = company.Deactivate();
+            if (result.IsFailure)
+                return result;
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            return Result.Success();
         }
     }
 }

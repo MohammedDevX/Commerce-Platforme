@@ -1,4 +1,4 @@
-﻿using Catalogue.Domaine.Entities.Exceptions;
+﻿using Catalogue.Domaine.Common.Results;
 using Catalogue.Domaine.Entities.ValueObjects;
 using Catalogue.Domaine.Enums;
 
@@ -15,121 +15,124 @@ namespace Catalogue.Domaine.Entities
         public ProductStatus Status { get; private set; } = ProductStatus.Activate;
         public Company Company { get; private set; } = null!;
         private readonly List<ProductVariant> _variants = new();
-        // This syntax is an explisite {get => return _variants;}
+        // This syntax is an explicit {get => return _variants;}
         /* 
-         * And .AsReadOnly() wrap the original collection into ReadOnlyCollection so if someone outside of
-         * the class try to modify in the collection an InvalidCastException is thrown
+         * And .AsReadOnly() wraps the original collection into a ReadOnlyCollection so if someone outside
+         * the class tries to modify the collection, a NotSupportedException is thrown.
          */
         public IReadOnlyCollection<ProductVariant> ProductVariants => _variants.AsReadOnly();
-        private readonly List<ProductImage> _images = new();
+        private readonly List<ProductImage> _images = [];
         public IReadOnlyCollection<ProductImage> ProductImages => _images.AsReadOnly();
 
-        public Product()
+        private Product()
         {
         }
 
-        public Product(Guid companyId, string productName, string description, Guid brandId) 
+        private Product(Guid companyId, string productName, string description, Guid brandId)
         {
-            if (companyId == Guid.Empty)
-                throw new ArgumentException("CompanyId cannot by empty");
-
-            if (brandId == Guid.Empty)
-                throw new ArgumentException("BrandId cannot by empty");
-
-            Rename(productName);
-            ChangeDescription(description);
-
             Id = Guid.NewGuid();
             CompanyId = companyId;
+            Name = productName.Trim();
+            Description = description.Trim();
             BrandId = brandId;
         }
 
-        private void Rename(string productName)
-        {
-            if (string.IsNullOrWhiteSpace(productName))
-                throw new ArgumentException("Product Name cannot be empty, null or contain only spaces");
-
-            Name = productName.Trim();
-        }
-
-        private void ChangeDescription(string description)
-        {
-            if (string.IsNullOrWhiteSpace(description))
-                throw new ArgumentException("Description cannot be empty, null or contain only spaces");
-
-            Description = description;
-        }
-
-        public void Update(Guid companyId, string name, string description, Guid brandId)
+        public static Result<Product> Create(Guid companyId, string productName, string description, Guid brandId)
         {
             if (companyId == Guid.Empty)
-                throw new ArgumentException("CompanyId is not valid");
+                return Result<Product>.Fail(new Error("Product.CompanyId.Empty", "CompanyId cannot be empty"));
 
             if (brandId == Guid.Empty)
-                throw new ArgumentException("BrandId is not valid");
+                return Result<Product>.Fail(new Error("Product.BrandId.Empty", "BrandId cannot be empty"));
 
-            Rename(name);
-            ChangeDescription(description);
+            var nameValidation = ValidateName(productName);
+            if (nameValidation.IsFailure)
+                return Result<Product>.Fail(nameValidation.Error);
+
+            var descriptionValidation = ValidateDescription(description);
+            if (descriptionValidation.IsFailure)
+                return Result<Product>.Fail(descriptionValidation.Error);
+
+            return Result<Product>.Success(new Product(companyId, productName, description, brandId));
+        }
+
+        public Result Update(Guid companyId, string name, string description, Guid brandId)
+        {
+            if (companyId == Guid.Empty)
+                return Result.Fail(new Error("Product.CompanyId.Empty", "CompanyId is not valid"));
+
+            if (brandId == Guid.Empty)
+                return Result.Fail(new Error("Product.BrandId.Empty", "BrandId is not valid"));
+
+            var nameValidation = ValidateName(name);
+            if (nameValidation.IsFailure)
+                return nameValidation;
+
+            var descriptionValidation = ValidateDescription(description);
+            if (descriptionValidation.IsFailure)
+                return descriptionValidation;
 
             CompanyId = companyId;
+            Name = name.Trim();
+            Description = description.Trim();
             BrandId = brandId;
+
+            return Result.Success();
         }
 
-        public void ActivateProduct()
-        {
-            if (Status is ProductStatus.Inactivate)
-            {
-                Status = ProductStatus.Activate;
-                return;
-            }
-
-            throw new InvalidOperationException("The product is already activated");
-        }
-
-        public void DesactivateProduct()
+        public Result ActivateProduct()
         {
             if (Status is ProductStatus.Activate)
-            {
-                Status = ProductStatus.Inactivate;
-                return;
-            }
+                return Result.Fail(new Error("Product.AlreadyActivated", "The product is already activated"));
 
-            throw new InvalidOperationException("The product is already inactive");
+            Status = ProductStatus.Activate;
+            return Result.Success();
         }
 
-        public void AddProductVariant(Money price, Sku sku)
+        public Result DesactivateProduct()
         {
             if (Status is ProductStatus.Inactivate)
-                throw new InvalidOperationException("Cannot add variant to an inactive product");
+                return Result.Fail(new Error("Product.AlreadyInactive", "The product is already inactive"));
 
-            ProductVariant productVariant = new(Id, price, sku);
-            _variants.Add(productVariant);
+            Status = ProductStatus.Inactivate;
+            return Result.Success();
         }
 
-        public void AddImage(string fileKey, string type, long size)
+        public Result AddProductVariant(Money price, Sku sku)
         {
-            var imagesCount = _images.Count();
-            if (imagesCount >= MaxImages)
-                throw new InvalidOperationException("Product cannot have more than 5 images");
+            if (Status is ProductStatus.Inactivate)
+                return Result.Fail(new Error("Product.Inactive", "Cannot add variant to an inactive product"));
 
-            var isPrimaryImageExists = _images.Any(i => i.IsPrimary == true);
-            bool isPrimary = false;
-            if (!isPrimaryImageExists)
-            {
-                isPrimary = true;
-            }
+            var variantResult = ProductVariant.Create(Id, price, sku);
+            if (variantResult.IsFailure)
+                return Result.Fail(variantResult.Error);
 
-            var productImage = ProductImage.Create(Id, fileKey, type, isPrimary, size);
-            _images.Add(productImage);
+            _variants.Add(variantResult.Value!);
+            return Result.Success();
         }
 
-        public void SetPrimaryImage(Guid imageId)
+        public Result AddImage(string fileKey, string type, long size)
         {
-            var image = _images.SingleOrDefault(i => i.Id == imageId) ??
-                throw new NotFoundException(nameof(ProductImage), imageId);
-                
+            if (_images.Count >= MaxImages)
+                return Result.Fail(new Error("Product.Images.MaxReached", "Product cannot have more than 5 images"));
+
+            bool isPrimary = !_images.Any(i => i.IsPrimary);
+            var imageResult = ProductImage.Create(Id, fileKey, type, isPrimary, size);
+            if (imageResult.IsFailure)
+                return Result.Fail(imageResult.Error);
+
+            _images.Add(imageResult.Value!);
+            return Result.Success();
+        }
+
+        public Result SetPrimaryImage(Guid imageId)
+        {
+            var image = _images.SingleOrDefault(i => i.Id == imageId);
+            if (image is null)
+                return Result.Fail(new Error("ProductImage.NotFound", $"Product image with id '{imageId}' was not found"));
+
             if (image.IsPrimary)
-                return;
+                return Result.Success();
 
             foreach (var item in _images)
             {
@@ -137,19 +140,36 @@ namespace Catalogue.Domaine.Entities
             }
 
             image.MarkAsPrimary();
+            return Result.Success();
         }
 
-        public string RemoveImage(Guid imageId)
+        public Result<string> RemoveImage(Guid imageId)
         {
-            var image = _images.FirstOrDefault(i => i.Id == imageId)
-                ?? throw new NotFoundException(nameof(ProductImage), imageId);
+            var image = _images.FirstOrDefault(i => i.Id == imageId);
+            if (image is null)
+                return Result<string>.Fail(new Error("ProductImage.NotFound", $"Product image with id '{imageId}' was not found"));
 
-            if (image.IsPrimary is true)
-                throw new ArgumentException($"You can't delete primary image with id : {imageId}");
+            if (image.IsPrimary)
+                return Result<string>.Fail(new Error("ProductImage.PrimaryCannotBeDeleted", $"You can't delete primary image with id : {imageId}"));
 
             _images.Remove(image);
+            return Result<string>.Success(image.FileKey);
+        }
 
-            return image.FileKey;
+        private static Result ValidateName(string productName)
+        {
+            if (string.IsNullOrWhiteSpace(productName))
+                return Result.Fail(new Error("Product.Name.Required", "Product Name cannot be empty, null or contain only spaces"));
+
+            return Result.Success();
+        }
+
+        private static Result ValidateDescription(string description)
+        {
+            if (string.IsNullOrWhiteSpace(description))
+                return Result.Fail(new Error("Product.Description.Required", "Description cannot be empty, null or contain only spaces"));
+
+            return Result.Success();
         }
     }
 }

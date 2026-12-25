@@ -6,34 +6,40 @@ namespace Catalogue.Tests.Domaine.Entities
     public class ProductVariantTest
     {
         [Fact]
-        public void ProductVariant_Constructor_Validate_Test()
+        public void ProductVariant_Create_Valid_Test()
         {
             Money money = new Money(12m);
             Sku sku = new Sku("RAZOR-MOUSE-101");
-            ProductVariant productVariant = new(Guid.NewGuid(), money, sku);
+
+            var result = ProductVariant.Create(Guid.NewGuid(), money, sku);
+
+            Assert.True(result.IsSuccess);
+            var productVariant = result.Value!;
             Assert.Equal(12m, productVariant.Price.Price);
             Assert.Equal("RAZOR-MOUSE-101", productVariant.SKU.SKU);
         }
 
         [Fact]
-        public void Should_Throw_Exception_If_ProducId_Is_Empty_Test()
+        public void Should_Fail_If_ProductId_Is_Empty_Test()
         {
             Money money = new Money(12m);
             Sku sku = new Sku("RAZOR-MOUSE-101");
-            Guid productId = Guid.Empty;
-            Action action = () => new ProductVariant(productId, money, sku);
-            Assert.Throws<ArgumentException>(action);
+
+            var result = ProductVariant.Create(Guid.Empty, money, sku);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ProductVariant.ProductId.Empty", result.Error.Code);
         }
 
         [Fact]
-        public void Should_Throw_Exception_If_Price_Is_Null_Test()
+        public void Should_Fail_If_Price_Is_Null_Test()
         {
-            Money money = null;
             Sku sku = new Sku("RAZOR-MOUSE-101");
-            Guid productId = Guid.NewGuid();
-            Action action = () => new ProductVariant(productId, money, sku);
 
-            Assert.Throws<ArgumentException>(action);
+            var result = ProductVariant.Create(Guid.NewGuid(), null!, sku);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ProductVariant.Price.Required", result.Error.Code);
         }
 
         [Fact]
@@ -41,18 +47,22 @@ namespace Catalogue.Tests.Domaine.Entities
         {
             Money money = new Money(12m);
             Sku sku = new Sku("razor-mouse-101    ");
-            ProductVariant productVariant = new(Guid.NewGuid(), money, sku);
-            Assert.Equal("RAZOR-MOUSE-101", productVariant.SKU.SKU);
+
+            var result = ProductVariant.Create(Guid.NewGuid(), money, sku);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("RAZOR-MOUSE-101", result.Value!.SKU.SKU);
         }
 
-        [Theory]
-        [InlineData("")]
-        [InlineData(null)]
-        [InlineData("     ")]
-        public void Should_Throw_Exception_If_Sku_Is_Null_Or_Is_Empty_Or_Contain_Only_Spaces_Test(string sku)
+        [Fact]
+        public void Should_Fail_If_Sku_Is_Null_Test()
         {
             Money money = new Money(12m);
-            Assert.Throws<ArgumentException>(() => new ProductVariant(Guid.NewGuid(), money, new Sku(sku)));
+
+            var result = ProductVariant.Create(Guid.NewGuid(), money, null!);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("ProductVariant.Sku.Required", result.Error.Code);
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Domaine.Entities;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Products.Commands.Update
 {
@@ -13,7 +13,7 @@ namespace Catalogue.Application.Products.Commands.Update
         // Warning : inject the brand repos to verify if the brandId exists or not
 
         public UpdateProductHandler(
-            IProductRepository productRepository, 
+            IProductRepository productRepository,
             IUnitOfWork unitOfWork,
             ICompanyRepository companyRepository)
         {
@@ -22,17 +22,23 @@ namespace Catalogue.Application.Products.Commands.Update
             _companyRepository = companyRepository;
         }
 
-        public async Task Handle(UpdateProductCommand command, CancellationToken ct)
+        public async Task<Result> Handle(UpdateProductCommand command, CancellationToken ct)
         {
-            var product = await _productRepository.GetProductByIdAsync(command.Id, ct) 
-                ?? throw new NotFoundException(nameof(Product), command.Id);
+            var product = await _productRepository.GetProductByIdAsync(command.Id, ct);
+            if (product is null)
+                return Result.Fail(ApplicationErrors.NotFound("Product", command.Id));
 
-            if (_companyRepository.GetCompanyByIdAsync(command.CompanyId, ct) is null)
-                throw new NotFoundException(nameof(Company), command.CompanyId);
-    
-            product.Update(command.CompanyId, command.Name, command.Description, command.BrandId);
+            var company = await _companyRepository.GetCompanyByIdAsync(command.CompanyId, ct);
+            if (company is null)
+                return Result.Fail(ApplicationErrors.NotFound("Company", command.CompanyId));
+
+            var result = product.Update(command.CompanyId, command.Name, command.Description, command.BrandId);
+            if (result.IsFailure)
+                return result;
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            return Result.Success();
         }
     }
 }

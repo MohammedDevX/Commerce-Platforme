@@ -1,5 +1,4 @@
 ﻿using Catalogue.Domaine.Entities;
-using Docker.DotNet.Models;
 
 namespace Catalogue.Tests.Common.Builders
 {
@@ -15,7 +14,11 @@ namespace Catalogue.Tests.Common.Builders
 
         public Company Build()
         {
-            return new Company(_Name);
+            var result = Company.Create(_Name);
+            if (result.IsFailure)
+                throw new InvalidOperationException(result.Error.Message);
+
+            return result.Value!;
         }
     }
 }

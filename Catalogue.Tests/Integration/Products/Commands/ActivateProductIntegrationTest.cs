@@ -1,4 +1,3 @@
-﻿using Catalogue.Application.Common.Exceptions;
 using Catalogue.Application.Products.Commands.Activate;
 
 //using Catalogue.Application.Products.Commands.Activate;
@@ -26,8 +25,10 @@ namespace Catalogue.Tests.Integration.Products.Commands
             var ct = CancellationToken.None;
             await using var transaction = await context.Database.BeginTransactionAsync(ct);
 
-            var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            var company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var product = productResult.Value!;
             var command = new ActivateProductCommand(product.Id);
             var handler = new ActivateProductHandler(
                 new ProductRepository(context), 
@@ -42,7 +43,9 @@ namespace Catalogue.Tests.Integration.Products.Commands
 
             await context.SaveChangesAsync(ct);
 
-            await handler.Handle(command, ct);
+            var result = await handler.Handle(command, ct);
+
+            Assert.True(result.IsSuccess);
 
             var options = new DbContextOptionsBuilder<CatalogueDbContext>()
                 .UseSqlServer(context.Database.GetDbConnection())
@@ -72,7 +75,10 @@ namespace Catalogue.Tests.Integration.Products.Commands
                 new UnitOfWork(context)
             );
 
-            await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(command, ct));
+            var result = await handler.Handle(command, ct);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("Product.NotFound", result.Error.Code);
 
             var options = new DbContextOptionsBuilder<CatalogueDbContext>()
                 .UseSqlServer(context.Database.GetDbConnection())

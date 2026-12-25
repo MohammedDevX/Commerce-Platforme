@@ -1,8 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
-using Catalogue.Application.Common.Abstractions.Persistence.Queries;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Domaine.Entities;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
 {
@@ -17,14 +16,19 @@ namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
             _unitOfWork = unitOfWork;
         }
 
-        public async Task Handle(SetPrimaryImageCommand command, CancellationToken ct)
+        public async Task<Result> Handle(SetPrimaryImageCommand command, CancellationToken ct)
         {
-            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct) 
-                ?? throw new NotFoundException(nameof(Product), command.ProductId);
+            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
+            if (product is null)
+                return Result.Fail(ApplicationErrors.NotFound("Product", command.ProductId));
 
-            product.SetPrimaryImage(command.ProductImageId);
+            var result = product.SetPrimaryImage(command.ProductImageId);
+            if (result.IsFailure)
+                return result;
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            return Result.Success();
         }
     }
 }

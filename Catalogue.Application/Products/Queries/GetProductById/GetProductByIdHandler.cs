@@ -1,6 +1,6 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Domaine.Entities;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Products.Queries.GetProductById
 {
@@ -13,10 +13,13 @@ namespace Catalogue.Application.Products.Queries.GetProductById
             _productQueries = productQueries;
         }
 
-        public async Task<ProductDetailsDto> Handle(GetProductByIdQuery query, CancellationToken ct)
+        public async Task<Result<ProductDetailsDto>> Handle(GetProductByIdQuery query, CancellationToken ct)
         {
-            return await _productQueries.GetByIdAsync(query.Id, ct) 
-                ?? throw new NotFoundException(nameof(Product), query.Id);
+            var product = await _productQueries.GetByIdAsync(query.Id, ct);
+            if (product is null)
+                return Result<ProductDetailsDto>.Fail(ApplicationErrors.NotFound("Product", query.Id));
+
+            return Result<ProductDetailsDto>.Success(product);
         }
     }
 }

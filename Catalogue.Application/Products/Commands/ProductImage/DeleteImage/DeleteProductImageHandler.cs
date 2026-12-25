@@ -1,12 +1,8 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
 using Catalogue.Application.Common.Abstractions.Storage;
-using Catalogue.Application.Common.Exceptions;
-using Catalogue.Application.Common.Options;
-using Catalogue.Domaine.Entities;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using System.Security.AccessControl;
+using Catalogue.Application.Common.Results;
+using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
 {
@@ -14,32 +10,36 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
     {
         private readonly IProductRepository _productRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly DefaultStorageStrategyOption _options;
         private readonly IFileStorageResolver _resolver;
 
         public DeleteProductImageHandler(
             IProductRepository productRepository,
             IUnitOfWork unitOfWork,
-            IOptions<DefaultStorageStrategyOption> options,
             IServiceProvider serviceProvider,
             IFileStorageResolver resolver)
         {
             _productRepository = productRepository;
             _unitOfWork = unitOfWork;
-            _options = options.Value;
             _resolver = resolver;
         }
 
-        public async Task HandleAsync(DeleteProductImageCommand command, CancellationToken ct)
+        public async Task<Result> HandleAsync(DeleteProductImageCommand command, CancellationToken ct)
         {
-            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct)
-                ?? throw new NotFoundException(nameof(Product), command.ProductId);
+            var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
+            if (product is null)
+                return Result.Fail(ApplicationErrors.NotFound("Product", command.ProductId));
 
-            var fileKey = product.RemoveImage(command.ImageId);
+            var result = product.RemoveImage(command.ImageId);
+            if (result.IsFailure)
+                return Result.Fail(result.Error);
+
+            var fileKey = result.Value!;
             await _unitOfWork.SaveChangesAsync(ct);
 
-            var fileStorage = _resolver.Resolve(_options.Strategy);
+            var fileStorage = _resolver.Resolve();
             await fileStorage.Delete(fileKey, ct);
+
+            return Result.Success();
         }
     }
 }

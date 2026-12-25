@@ -1,6 +1,6 @@
-﻿using Catalogue.Domaine.Entities.ValueObjects;
+﻿using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.ValueObjects;
 using Catalogue.Domaine.Enums;
-using System.Text.RegularExpressions;
 
 namespace Catalogue.Domaine.Entities
 {
@@ -8,27 +8,35 @@ namespace Catalogue.Domaine.Entities
     {
         public Guid Id { get; private set; }
         public Guid ProductId { get; private set; }
-        public Money Price { get; private set; }
-        public Sku SKU { get; private set; }
+        public Money Price { get; private set; } = null!;
+        public Sku SKU { get; private set; } = null!;
         public ProductStatus Status { get; private set; } = ProductStatus.Activate;
-        public Product Product { get; set; }
+        public Product Product { get; private set; } = null!;
 
         private ProductVariant()
-        {}
-
-        public ProductVariant(Guid productId, Money price, Sku sku)
         {
-            if (productId == Guid.Empty)
-                throw new ArgumentException("ProductId cannot by empty");
+        }
 
-            SKU = sku;
-
-            if (price is null)
-                throw new ArgumentException("Price cannot be null");
-
+        private ProductVariant(Guid productId, Money price, Sku sku)
+        {
             Id = Guid.NewGuid();
             ProductId = productId;
             Price = price;
+            SKU = sku;
+        }
+
+        public static Result<ProductVariant> Create(Guid productId, Money price, Sku sku)
+        {
+            if (productId == Guid.Empty)
+                return Result<ProductVariant>.Fail(new Error("ProductVariant.ProductId.Empty", "ProductId cannot be empty"));
+
+            if (price is null)
+                return Result<ProductVariant>.Fail(new Error("ProductVariant.Price.Required", "Price cannot be null"));
+
+            if (sku is null)
+                return Result<ProductVariant>.Fail(new Error("ProductVariant.Sku.Required", "SKU cannot be null"));
+
+            return Result<ProductVariant>.Success(new ProductVariant(productId, price, sku));
         }
     }
 }

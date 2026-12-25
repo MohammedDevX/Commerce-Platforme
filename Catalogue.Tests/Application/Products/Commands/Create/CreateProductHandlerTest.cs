@@ -1,11 +1,8 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
 using Catalogue.Application.Products.Commands.Create;
 using Catalogue.Domaine.Entities;
-using Microsoft.EntityFrameworkCore.Query.Internal;
 using Moq;
-using System.Runtime.InteropServices;
 
 namespace Catalogue.Tests.Application.Products.Commands.Create
 {
@@ -18,20 +15,23 @@ namespace Catalogue.Tests.Application.Products.Commands.Create
 
         public CreateProductHandlerTest()
         {
-            _handler = new CreateProductHandler(_companyRepository.Object, 
-                _productRepository.Object, 
+            _handler = new CreateProductHandler(_companyRepository.Object,
+                _productRepository.Object,
                 _unitOfWork.Object);
         }
 
         [Fact]
-        public async Task Should_Throw_Exception_If_Company_doesnt_Exists()
+        public async Task Should_Return_Failure_If_Company_doesnt_Exists()
         {
             var companyId = Guid.NewGuid();
             var command = new CreateProductCommand(companyId, "Razor", "Description", Guid.NewGuid());
             _companyRepository
                 .Setup(c => c.ExistsAsync(companyId, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-            await Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("Company.NotFound", result.Error.Code);
 
             _productRepository.Verify(p => p.Add(It.IsAny<Product>()), Times.Never);
             _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -48,7 +48,10 @@ namespace Catalogue.Tests.Application.Products.Commands.Create
             _companyRepository
                 .Setup(c => c.ExistsAsync(companyId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-            await _handler.Handle(command, CancellationToken.None);
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(companyName, result.Value!.Name);
 
             _productRepository
                 .Verify(p => p.Add(It.Is<Product>(p => p.CompanyId == companyId && p.Name == companyName && p.BrandId == brandId)),

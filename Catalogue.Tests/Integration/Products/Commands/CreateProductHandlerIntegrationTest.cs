@@ -1,6 +1,5 @@
-﻿using Catalogue.Application.Common.Abstractions.Persistence;
+using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Exceptions;
 using Catalogue.Application.Products.Commands.Create;
 using Catalogue.Domaine.Entities;
 using Catalogue.Infrastructure.Persistence;
@@ -36,14 +35,17 @@ namespace Catalogue.Tests.Integration.Products.Commands
 
             string companyName = "Razor";
             string productName = "Razor-Mouse 101";
-            var company = new Company(companyName);
+            var companyResult = Company.Create(companyName);
+            var company = companyResult.Value!;
             var brandId = Guid.NewGuid();
             CreateProductCommand command = new(company.Id, productName, "Description", brandId);
 
             context.Companies.Add(company);
             await context.SaveChangesAsync(ct);
 
-            await hander.Handle(command, ct);
+            var result = await hander.Handle(command, ct);
+
+            Assert.True(result.IsSuccess);
 
             var options = new DbContextOptionsBuilder<CatalogueDbContext>()
                 .UseSqlServer(context.Database.GetDbConnection()).Options;
@@ -74,7 +76,10 @@ namespace Catalogue.Tests.Integration.Products.Commands
             Guid companyId = Guid.NewGuid();
             CreateProductCommand command = new(companyId, productName, "Description", Guid.NewGuid());
 
-            await Assert.ThrowsAsync<NotFoundException>(() => hander.Handle(command, ct));
+            var result = await hander.Handle(command, ct);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("Company.NotFound", result.Error.Code);
 
             var product = await context.Products.FirstOrDefaultAsync(p => p.CompanyId == companyId);
 

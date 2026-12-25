@@ -1,5 +1,6 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
+using Catalogue.Domaine.Common.Results;
 using Catalogue.Domaine.Entities;
 using CommercePlatform.Api.src.Dtos.Responses;
 
@@ -16,13 +17,17 @@ namespace Catalogue.Application.Companies.Command.Create
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CreateCompanyResponseDto> Handle(CreateCompanyCommand command, CancellationToken ct)
+        public async Task<Result<CreateCompanyResponseDto>> Handle(CreateCompanyCommand command, CancellationToken ct)
         {
-            Company company = new(command.Name);
+            var result = Company.Create(command.Name);
+            if (result.IsFailure)
+                return Result<CreateCompanyResponseDto>.Fail(result.Error);
+
+            var company = result.Value!;
             _companyRepository.Add(company, ct);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            return new CreateCompanyResponseDto(company.Id, company.Name);
+            return Result<CreateCompanyResponseDto>.Success(new CreateCompanyResponseDto(company.Id, company.Name));
         }
     }
 }

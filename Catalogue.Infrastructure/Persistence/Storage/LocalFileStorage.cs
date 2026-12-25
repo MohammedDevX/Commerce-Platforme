@@ -1,5 +1,5 @@
 ﻿using Catalogue.Application.Common.Abstractions.Storage;
-using Catalogue.Infrastructure.Options;
+using Catalogue.Application.Common.Options;
 using Microsoft.Extensions.Options;
 
 namespace Catalogue.Infrastructure.Persistence.Storage

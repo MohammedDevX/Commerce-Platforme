@@ -2,7 +2,6 @@
 using Catalogue.Application.Companies.Command.Create;
 using Catalogue.Application.Companies.Commands.Activate;
 using Catalogue.Application.Companies.Commands.Deactivate;
-using Catalogue.Application.Companies.Commands.Delete;
 using Catalogue.Application.Companies.Commands.Update;
 using Catalogue.Application.Companies.Queries.GetCompanies;
 using Catalogue.Application.Companies.Queries.GetCompanyById;
@@ -39,20 +38,12 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult> GetCompanyById(Guid id, CancellationToken ct)
+        public async Task<ActionResult<CompanyDetailsDto>> GetCompanyById(Guid id, CancellationToken ct)
         {
-            string nom = "idf";
-            string res = nom switch
-            {
-                "idf" => "1",
-                "ezofij" => "2",
-                _ => "3"
-            };
-
             var query = new GetCompanyByIdQuery(id);
-            var companyDetails = await _getCompanyByIdHandler.Handle(query, ct);
-            
-            return Ok(companyDetails);
+            var result = await _getCompanyByIdHandler.Handle(query, ct);
+
+            return result.ToActionResult();
         }
 
         [HttpGet]
@@ -61,43 +52,45 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             CancellationToken ct)
         {
             var result = await _getCompaniesHandler.Handle(query, ct);
-            return Ok(result);
+            return result.ToActionResult();
         }
 
         [HttpPost]
         public async Task<ActionResult> AddCompany(CreateCompanyRequestDto dto, CancellationToken ct)
         {
             var command = new CreateCompanyCommand(dto.Name);
-            var response = await _createCompanyHandler.Handle(command, ct);
+            var result = await _createCompanyHandler.Handle(command, ct);
+            if (result.IsFailure)
+                return result.ToActionResult().Result;
 
-            return CreatedAtAction(nameof(GetCompanyById), new { id = response.Id}, response);
+            return CreatedAtAction(nameof(GetCompanyById), new { id = result.Value!.Id }, result.Value);
         }
 
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(Guid id, UpdateCompanyRequestDto dto, CancellationToken ct)
         {
             var command = new UpdateCompanyCommand(id, dto.Name);
-            await _updateCompanyHandler.Handle(command, ct);
+            var result = await _updateCompanyHandler.Handle(command, ct);
 
-            return NoContent();
+            return result.ToActionResult();
         }
 
         [HttpPatch("{id}/deactivate")]
         public async Task<ActionResult> Deactivate(Guid id, CancellationToken ct)
         {
             var command = new DeactivateCompanyCommand(id);
-            await _deactivateCompanyHandler.Handle(command, ct);
+            var result = await _deactivateCompanyHandler.Handle(command, ct);
 
-            return NoContent();
+            return result.ToActionResult();
         }
 
         [HttpPatch("{id}/activate")]
         public async Task<ActionResult> Activate(Guid id, CancellationToken ct)
         {
             var command = new ActivateCompanyCommand(id);
-            await _activateCompanyHandler.Handle(command, ct);
+            var result = await _activateCompanyHandler.Handle(command, ct);
 
-            return NoContent();
+            return result.ToActionResult();
         }
     }
 }

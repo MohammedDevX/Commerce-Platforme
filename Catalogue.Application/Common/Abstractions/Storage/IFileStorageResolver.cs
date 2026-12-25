@@ -2,6 +2,6 @@
 {
     public interface IFileStorageResolver
     {
-        public IFileStorage Resolve(string providerKey);
+        public IFileStorage Resolve();
     }
 }

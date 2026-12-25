@@ -1,4 +1,4 @@
-﻿using Catalogue.Domaine.Entities;
+using Catalogue.Domaine.Entities;
 using Catalogue.Infrastructure.Persistence.Queries;
 using Catalogue.Tests.Common.Builders;
 using Catalogue.Tests.Infrastructure.Fixtures;
@@ -23,8 +23,10 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Queries
             await using var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
 
-            var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            var company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var product = productResult.Value!;
 
             var productQueries = new ProductQueries(context2);
 

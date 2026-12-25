@@ -1,4 +1,4 @@
-﻿using Catalogue.Domaine.Entities;
+using Catalogue.Domaine.Entities;
 using Catalogue.Domaine.Entities.ValueObjects;
 using Catalogue.Infrastructure.Persistence.Repositories;
 using Catalogue.Tests.Infrastructure.Fixtures;
@@ -26,8 +26,10 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
         [Fact]
         public async Task Check_If_Sku_Already_Exists()
         {
-            var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse 101", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            var company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse 101", "Description", Guid.NewGuid());
+            var product = productResult.Value!;
             var sku = new Sku("razor-mouse-101");
             var money = new Money(140m);
             CancellationToken ct = CancellationToken.None;
@@ -52,8 +54,10 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
             var context = contexts.context1;
             var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
-            var company = new Company("Logitech");
-            var product = new Product(company.Id, "Logitech Z-1000", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Logitech");
+            var company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Logitech Z-1000", "Description", Guid.NewGuid());
+            var product = productResult.Value!;
             var sku = new Sku("Logitech-Z-1000");
             var money = new Money(150m);
 
@@ -76,9 +80,12 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
             var context = contexts.context1;
             var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
-            var company = new Company("Logitech");
-            var product = new Product(company.Id, "Logitech Z-1000 mouse", "Description", Guid.NewGuid());
-            var product2 = new Product(company.Id, "Logitech12 keyboard", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Logitech");
+            var company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Logitech Z-1000 mouse", "Description", Guid.NewGuid());
+            var product = productResult.Value!;
+            var product2Result = Product.Create(company.Id, "Logitech12 keyboard", "Description", Guid.NewGuid());
+            var product2 = product2Result.Value!;
             var sku = new Sku("Logitech-Z-1000");
             var money = new Money(150m);
 

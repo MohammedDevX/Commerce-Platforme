@@ -1,4 +1,4 @@
-﻿using Catalogue.Domaine.Entities;
+using Catalogue.Domaine.Entities;
 using Catalogue.Infrastructure.Persistence;
 using Catalogue.Infrastructure.Persistence.Repositories;
 using Catalogue.Tests.Infrastructure.Fixtures;
@@ -25,7 +25,8 @@ namespace Catalogue.Tests.Infrastructure.Persistence.Repositories
             await using var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
 
-            var company = new Company("Microsoft");
+            var companyResult = Company.Create("Microsoft");
+            var company = companyResult.Value!;
 
             context.Companies.Add(company);
             await context.SaveChangesAsync();

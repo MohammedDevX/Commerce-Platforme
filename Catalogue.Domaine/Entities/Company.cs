@@ -1,4 +1,5 @@
-﻿using Catalogue.Domaine.Enums;
+﻿using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Enums;
 
 namespace Catalogue.Domaine.Entities
 {
@@ -10,37 +11,60 @@ namespace Catalogue.Domaine.Entities
         public IReadOnlyList<Product> Products { get; private set; } = new List<Product>();
 
         // Empty ctor for EF 
-        public Company() { }
+        private Company()
+        {
+        }
 
-        public Company(string companyName)
+        private Company(string companyName)
         {
             Id = Guid.NewGuid();
-            Rename(companyName);
+            Name = companyName.Trim();
             Status = CompanyStatus.Active;
         }
 
-        public void Rename(string name)
+        public static Result<Company> Create(string companyName)
         {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("The name cannot be empty, null or contain only spaces");
+            var nameValidation = ValidateName(companyName);
+            if (nameValidation.IsFailure)
+                return Result<Company>.Fail(nameValidation.Error);
+
+            return Result<Company>.Success(new Company(companyName));
+        }
+
+        public Result Rename(string name)
+        {
+            var nameValidation = ValidateName(name);
+            if (nameValidation.IsFailure)
+                return nameValidation;
 
             Name = name.Trim();
+            return Result.Success();
         }
 
-        public void Activate()
+        public Result Activate()
         {
             if (Status is CompanyStatus.Active)
-                return;
+                return Result.Fail(new Error("Company.AlreadyActivated", "The company is already activated"));
 
             Status = CompanyStatus.Active;
+            return Result.Success();
         }
 
-        public void Deactivate()
+        public Result Deactivate()
         {
             if (Status is CompanyStatus.Inactive)
-                return;
+                return Result.Fail(new Error("Company.AlreadyDeactivated", "The company is already deactivated"));
 
             Status = CompanyStatus.Inactive;
+            return Result.Success();
+        }
+
+        private static Result ValidateName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return Result.Fail(new Error("Company.Name.Required", "Company Name cannot be empty, null or contain only spaces"));
+
+            return Result.Success();
         }
     }
 }

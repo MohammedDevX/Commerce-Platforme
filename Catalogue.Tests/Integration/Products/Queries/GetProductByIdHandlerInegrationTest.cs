@@ -1,4 +1,3 @@
-﻿using Catalogue.Application.Common.Exceptions;
 using Catalogue.Application.Products.Queries.GetProductById;
 using Catalogue.Domaine.Entities;
 using Catalogue.Infrastructure.Persistence.Queries;
@@ -24,8 +23,10 @@ namespace Catalogue.Tests.Integration.Products.Queries
             await using var transaction = contexts.transaction;
             CancellationToken ct = CancellationToken.None;
 
-            var company = new Company("Razor");
-            var product = new Product(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var companyResult = Company.Create("Razor");
+            var company = companyResult.Value!;
+            var productResult = Product.Create(company.Id, "Razor Mouse", "Description", Guid.NewGuid());
+            var product = productResult.Value!;
 
             var query = new GetProductByIdQuery(product.Id);
             var handler = new GetProductByIdHandler(new ProductQueries(context2));
@@ -34,9 +35,10 @@ namespace Catalogue.Tests.Integration.Products.Queries
             context.Products.Add(product);
             await context.SaveChangesAsync(ct);
 
-            ProductDetailsDto dto = await handler.Handle(query, ct);
+            var result = await handler.Handle(query, ct);
 
-            Assert.NotNull(dto);
+            Assert.True(result.IsSuccess);
+            var dto = result.Value!;
             Assert.Equal(product.Id, dto.Id);
             Assert.Equal(product.CompanyId, dto.CompanyId);
             Assert.Equal(product.Name, dto.Name);
@@ -56,7 +58,10 @@ namespace Catalogue.Tests.Integration.Products.Queries
             var query = new GetProductByIdQuery(Guid.NewGuid());
             var handler = new GetProductByIdHandler(new ProductQueries(context2));
 
-            await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(query, ct));
+            var result = await handler.Handle(query, ct);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal("Product.NotFound", result.Error.Code);
 
             await transaction.RollbackAsync(ct);
         }

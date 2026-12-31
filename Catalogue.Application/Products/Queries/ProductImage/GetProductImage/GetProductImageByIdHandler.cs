@@ -16,7 +16,7 @@ namespace Catalogue.Application.Products.Queries.ProductImage.GetProductImage
         {
             var image = await productImageQuery.GetByIdAsync(request.ImageId, ct);
             if (image is null)
-                return Result<string>.Fail(Catalogue.Domaine.Entities.Errors.ProductImageErrors.NotFound);
+                return Result<string>.Fail(Catalogue.Domaine.Entities.Errors.ProductImageErrors.NotFound(request.ImageId));
 
             string presignedUrl = await readable.GetAccessUrlAsync(image.FileKey, ct);
             if (string.IsNullOrWhiteSpace(presignedUrl))

@@ -25,7 +25,7 @@ namespace Catalogue.Application.Products.Commands.Create
         {
             var isCompanyExists = await _companyRepository.ExistsAsync(command.companyId, ct);
             if (!isCompanyExists)
-                return Result<CreateProductResponseDto>.Fail(CompanyErrors.NotFound);
+                return Result<CreateProductResponseDto>.Fail(CompanyErrors.NotFound(command.companyId));
 
             var result = Product.Create(command.companyId, command.name, command.description, command.brandId);
             if (result.IsFailure)

@@ -20,7 +20,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
             if (product is null)
-                return Result.Fail(ProductErrors.NotFound);
+                return Result.Fail(ProductErrors.NotFound(command.ProductId));
 
             var result = product.SetPrimaryImage(command.ProductImageId);
             if (result.IsFailure)

@@ -130,7 +130,7 @@ namespace Catalogue.Domaine.Entities
         {
             var image = _images.SingleOrDefault(i => i.Id == imageId);
             if (image is null)
-                return Result.Fail(ProductImageErrors.NotFound);
+                return Result.Fail(ProductImageErrors.NotFound(imageId));
 
             if (image.IsPrimary)
                 return Result.Success();
@@ -148,10 +148,10 @@ namespace Catalogue.Domaine.Entities
         {
             var image = _images.FirstOrDefault(i => i.Id == imageId);
             if (image is null)
-                return Result<string>.Fail(ProductImageErrors.NotFound);
+                return Result<string>.Fail(ProductImageErrors.NotFound(imageId));
 
             if (image.IsPrimary)
-                return Result<string>.Fail(ProductImageErrors.PrimaryCannotBeDeleted);
+                return Result<string>.Fail(ProductImageErrors.PrimaryCannotBeDeleted(imageId));
 
             _images.Remove(image);
             return Result<string>.Success(image.FileKey);

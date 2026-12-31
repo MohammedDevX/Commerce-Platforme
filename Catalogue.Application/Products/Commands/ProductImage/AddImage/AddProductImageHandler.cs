@@ -31,7 +31,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
             if (product is null)
-                return Result.Fail(ProductErrors.NotFound);
+                return Result.Fail(ProductErrors.NotFound(command.ProductId));
 
             string fileExtension = Path.GetExtension(command.FileName).ToLowerInvariant();
 
@@ -50,7 +50,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
             {
-                return Result.Fail(AppProductImageErrors.InvalidImage);
+                return Result.Fail(AppProductImageErrors.InvalidImage(ex.Message));
             }
 
             string fileKey = FileKeyGenerator.Generate(product.Id, command.FileName);

@@ -27,7 +27,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.DeleteImage
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
             if (product is null)
-                return Result.Fail(ProductErrors.NotFound);
+                return Result.Fail(ProductErrors.NotFound(command.ProductId));
 
             var result = product.RemoveImage(command.ImageId);
             if (result.IsFailure)

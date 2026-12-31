@@ -17,7 +17,7 @@ namespace Catalogue.Application.Products.Queries.GetProductById
         {
             var product = await _productQueries.GetByIdAsync(query.Id, ct);
             if (product is null)
-                return Result<ProductDetailsDto>.Fail(ProductErrors.NotFound);
+                return Result<ProductDetailsDto>.Fail(ProductErrors.NotFound(query.Id));
 
             return Result<ProductDetailsDto>.Success(product);
         }

@@ -26,11 +26,11 @@ namespace Catalogue.Application.Products.Commands.Update
         {
             var product = await _productRepository.GetProductByIdAsync(command.Id, ct);
             if (product is null)
-                return Result.Fail(ProductErrors.NotFound);
+                return Result.Fail(ProductErrors.NotFound(command.Id));
 
             var company = await _companyRepository.GetCompanyByIdAsync(command.CompanyId, ct);
             if (company is null)
-                return Result.Fail(CompanyErrors.NotFound);
+                return Result.Fail(CompanyErrors.NotFound(command.CompanyId));
 
             var result = product.Update(command.CompanyId, command.Name, command.Description, command.BrandId);
             if (result.IsFailure)

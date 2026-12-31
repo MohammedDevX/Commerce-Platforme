@@ -7,6 +7,7 @@ using Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage;
 using Catalogue.Application.Products.Commands.Update;
 using Catalogue.Application.Products.Queries.GetProductById;
 using Catalogue.Application.Products.Queries.GetProducts;
+using CommercePlatform.Api.Extensions;
 using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Products;
 using Microsoft.AspNetCore.Mvc;
 
@@ -51,7 +52,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 product => Ok(product),
-                err => NotFound(new { err.Code, err.Message }));
+                err => this.ToProblem(err));
         }
 
         [HttpGet]
@@ -63,7 +64,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 products => Ok(products),
-                err => BadRequest(new { err.Code, err.Message }));
+                err => this.ToProblem(err));
         }
 
         [HttpPost]
@@ -74,11 +75,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 product => CreatedAtAction(nameof(GetProductById), new { product.Id }, product),
-                err => err.Code switch
-                {
-                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpPatch("{productId}/primary-image")]
@@ -89,11 +86,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Product.NotFound" or "ProductImage.NotFound" => NotFound(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpPut("{id}")]
@@ -104,11 +97,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Product.NotFound" or "Company.NotFound" => NotFound(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpPatch("{id}/deactivate")]
@@ -119,12 +108,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Product.NotFound" => NotFound(new { err.Code, err.Message }),
-                    "Product.AlreadyInactive" => Conflict(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpPatch("{id}/activate")]
@@ -135,12 +119,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Product.NotFound" => NotFound(new { err.Code, err.Message }),
-                    "Product.AlreadyActivated" => Conflict(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Catalogue.Application.Products.Commands.Desactivate
         {
             var product = await _productRepository.GetProductByIdAsync(command.Id, ct);
             if (product is null)
-                return Result.Fail(ProductErrors.NotFound);
+                return Result.Fail(ProductErrors.NotFound(command.Id));
 
             var result = product.DesactivateProduct();
             if (result.IsFailure)

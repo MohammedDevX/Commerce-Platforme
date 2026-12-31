@@ -20,7 +20,7 @@ namespace Catalogue.Application.Companies.Commands.Delete
         {
             var company = await _companyRepository.GetCompanyByIdAsync(command.Id, ct);
             if (company is null)
-                return Result.Fail(CompanyErrors.NotFound);
+                return Result.Fail(CompanyErrors.NotFound(command.Id));
 
             _companyRepository.Delete(company);
 

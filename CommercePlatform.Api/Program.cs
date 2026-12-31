@@ -29,12 +29,58 @@ using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 using Catalogue.Application.Common.Files;
 using Minio;
 using Catalogue.Application.Products.Queries.ProductImage.GetProductImage;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // Used to conifigure behavior of types who use [ApiController] attribut
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        /*
+         InvalidModelStateResponseFactory is delegate trigerred each time ModelState object is Invalid, 
+         so here we are going to configure the response of invalid model state by default it wraps 
+         model binding and validation errors into InvalidProbelemDetails and return  400 status code, 
+         but in REST rules we need to return 422 status code for validation model errors and wrap 
+         the errors in problem details
+        */
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            /*
+             The majority of model binding errors throw an exception so wa are going to use this rule 
+             to dinstinct between binding and validation errors
+             ModelState.Values is a collection who contains all values of dictionnary so basically a 
+             ModelState object is type ModelStateDictionary a dictionnary that contains the attribut as key 
+             and ModelStateEntry as value and the value contains ModelErrorCollections and this collection
+             is a collection of ModelError who contain Exception
+             */
+
+            var hasBindingError = context.ModelState.Values
+            .SelectMany(entry => entry.Errors)
+            .Any(err => err.Exception is not null);
+
+            var statusCode = hasBindingError ? StatusCodes.Status400BadRequest
+            : StatusCodes.Status422UnprocessableEntity;
+
+            // Here we create a problemDetails object 
+            var problemDetails = new ValidationProblemDetails(context.ModelState)
+            {
+                Status = statusCode,
+                Title = hasBindingError ? "Request binding failed" : "Request validation failed",
+                Detail = hasBindingError ? "One or more request values could not be bound." :
+                "One or more validation rules were violated."
+            };
+
+            problemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+            return new ObjectResult(problemDetails)
+            {
+                StatusCode = statusCode
+            };
+        };
+    });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 

@@ -17,7 +17,7 @@ namespace Catalogue.Application.Companies.Queries.GetCompanyById
         {
             var company = await _companyQueries.GetCompanyByIdAsync(query.Id, ct);
             if (company is null)
-                return Result<CompanyDetailsDto>.Fail(CompanyErrors.NotFound);
+                return Result<CompanyDetailsDto>.Fail(CompanyErrors.NotFound(query.Id));
 
             return Result<CompanyDetailsDto>.Success(company);
         }

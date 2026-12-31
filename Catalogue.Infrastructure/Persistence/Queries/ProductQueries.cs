@@ -26,7 +26,7 @@ namespace Catalogue.Infrastructure.Persistence.Queries
                     p.Name, 
                     p.Status.ToString(), 
                     p.Description,
-                    p.ProductImages.FirstOrDefault(i => i.IsPrimary).Id
+                    p.ProductImages.FirstOrDefault(i => i.IsPrimary)!.Id
                 ))
                 .ToListAsync(ct);
         }
@@ -42,7 +42,7 @@ namespace Catalogue.Infrastructure.Persistence.Queries
                     p.Name, 
                     p.Status.ToString(),
                     p.Description,
-                    p.ProductImages.FirstOrDefault(i => i.IsPrimary).Id))
+                    p.ProductImages.FirstOrDefault(i => i.IsPrimary)!.Id))
                 .FirstOrDefaultAsync(ct);
         }
 

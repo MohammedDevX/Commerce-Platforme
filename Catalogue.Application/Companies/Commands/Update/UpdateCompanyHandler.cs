@@ -20,7 +20,7 @@ namespace Catalogue.Application.Companies.Commands.Update
         {
             var company = await _companyRepository.GetCompanyByIdAsync(command.Id, ct);
             if (company is null)
-                return Result.Fail(CompanyErrors.NotFound);
+                return Result.Fail(CompanyErrors.NotFound(command.Id));
 
             // Company already tracked by EF so he detect changes
             var result = company.Rename(command.Name);

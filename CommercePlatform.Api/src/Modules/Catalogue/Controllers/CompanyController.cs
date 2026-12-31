@@ -5,6 +5,7 @@ using Catalogue.Application.Companies.Commands.Deactivate;
 using Catalogue.Application.Companies.Commands.Update;
 using Catalogue.Application.Companies.Queries.GetCompanies;
 using Catalogue.Application.Companies.Queries.GetCompanyById;
+using CommercePlatform.Api.Extensions;
 using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Companies;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,30 +13,20 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class CompanyController : ControllerBase
+    public class CompanyController(
+        CreateCompanyHandler createCompanyHandler,
+        GetCompanyByIdHandler getCompanyByIdHandler,
+        GetCompaniesHandler getCompaniesHandler,
+        UpdateCompanyHandler updateCompanyHandler,
+        DeactivateCompanyHandler deactivateCompanyHandler,
+        ActivateCompanyHandler activateCompanyHandler) : ControllerBase
     {
-        private readonly CreateCompanyHandler _createCompanyHandler;
-        private readonly GetCompanyByIdHandler _getCompanyByIdHandler;
-        private readonly GetCompaniesHandler _getCompaniesHandler;
-        private readonly UpdateCompanyHandler _updateCompanyHandler;
-        private readonly DeactivateCompanyHandler _deactivateCompanyHandler;
-        private readonly ActivateCompanyHandler _activateCompanyHandler;
-
-        public CompanyController(
-            CreateCompanyHandler createCompanyHandler,
-            GetCompanyByIdHandler getCompanyByIdHandler,
-            GetCompaniesHandler getCompaniesHandler,
-            UpdateCompanyHandler updateCompanyHandler,
-            DeactivateCompanyHandler deactivateCompanyHandler,
-            ActivateCompanyHandler activateCompanyHandler)
-        {
-            _createCompanyHandler = createCompanyHandler;
-            _getCompanyByIdHandler = getCompanyByIdHandler;
-            _getCompaniesHandler = getCompaniesHandler;
-            _updateCompanyHandler = updateCompanyHandler;
-            _deactivateCompanyHandler = deactivateCompanyHandler;
-            _activateCompanyHandler = activateCompanyHandler;
-        }
+        private readonly CreateCompanyHandler _createCompanyHandler = createCompanyHandler;
+        private readonly GetCompanyByIdHandler _getCompanyByIdHandler = getCompanyByIdHandler;
+        private readonly GetCompaniesHandler _getCompaniesHandler = getCompaniesHandler;
+        private readonly UpdateCompanyHandler _updateCompanyHandler = updateCompanyHandler;
+        private readonly DeactivateCompanyHandler _deactivateCompanyHandler = deactivateCompanyHandler;
+        private readonly ActivateCompanyHandler _activateCompanyHandler = activateCompanyHandler;
 
         [HttpGet("{id}")]
         public async Task<ActionResult<CompanyDetailsDto>> GetCompanyById(Guid id, CancellationToken ct)
@@ -45,7 +36,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 company => Ok(company),
-                err => NotFound(new { err.Code, err.Message }));
+                err => this.ToProblem(err));
         }
 
         [HttpGet]
@@ -57,7 +48,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 companies => Ok(companies),
-                err => BadRequest(new { err.Code, err.Message }));
+                err => this.ToProblem(err));
         }
 
         [HttpPost]
@@ -68,7 +59,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 company => CreatedAtAction(nameof(GetCompanyById), new { id = company.Id }, company),
-                err => BadRequest(new { err.Code, err.Message }));
+                err => this.ToProblem(err));
         }
 
         [HttpPut("{id}")]
@@ -79,11 +70,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpPatch("{id}/deactivate")]
@@ -94,12 +81,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
-                    "Company.AlreadyDeactivated" => Conflict(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpPatch("{id}/activate")]
@@ -110,12 +92,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
-                    "Company.AlreadyActivated" => Conflict(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
     }
 }

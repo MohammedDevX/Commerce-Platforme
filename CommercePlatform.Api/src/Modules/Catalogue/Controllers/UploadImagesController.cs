@@ -1,6 +1,7 @@
 ﻿using Catalogue.Application.Products.Commands.ProductImage.AddImage;
 using Catalogue.Application.Products.Commands.ProductImage.DeleteImage;
 using Catalogue.Application.Products.Queries.ProductImage.GetProductImage;
+using CommercePlatform.Api.Extensions;
 using CommercePlatform.Api.src.Modules.Catalogue.Dtos.Requests.Uploads;
 using Microsoft.AspNetCore.Mvc;
 
@@ -43,12 +44,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => Ok(),
-                err => err.Code switch
-                {
-                    "Product.NotFound" => NotFound(new { err.Code, err.Message }),
-                    "Product.Images.MaxReached" => Conflict(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpGet("{id}")]
@@ -59,11 +55,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 url => Ok(url),
-                err => err.Code switch
-                {
-                    "ProductImage.NotFound" => NotFound(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
 
         [HttpDelete("{id}")]
@@ -74,12 +66,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
 
             return result.Match<ActionResult>(
                 () => NoContent(),
-                err => err.Code switch
-                {
-                    "Product.NotFound" or "ProductImage.NotFound" => NotFound(new { err.Code, err.Message }),
-                    "ProductImage.PrimaryCannotBeDeleted" => Conflict(new { err.Code, err.Message }),
-                    _ => BadRequest(new { err.Code, err.Message })
-                });
+                err => this.ToProblem(err));
         }
     }
 }

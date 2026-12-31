@@ -1,8 +1,8 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
+using Catalogue.Application.Companies.Commands.Create;
 using Catalogue.Domaine.Common.Results;
 using Catalogue.Domaine.Entities;
-using CommercePlatform.Api.src.Dtos.Responses;
 
 namespace Catalogue.Application.Companies.Command.Create
 {

@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-namespace CommercePlatform.Api.src.Dtos.Responses
+﻿namespace Catalogue.Application.Companies.Commands.Create
 {
     public sealed record CreateCompanyResponseDto(Guid Id, string Name)
     {

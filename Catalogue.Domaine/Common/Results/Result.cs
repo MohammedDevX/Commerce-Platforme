@@ -1,4 +1,7 @@
-﻿namespace Catalogue.Domaine.Common.Results
+﻿using Catalogue.Domaine.Enums;
+using System.Data;
+
+namespace Catalogue.Domaine.Common.Results
 {
     public class Result
     {
@@ -8,6 +11,9 @@
 
         protected Result(bool isSuccess, Error error)
         {
+            if (isSuccess && error != Error.None() || !isSuccess && error == Error.None())
+                throw new ArgumentException("Invalid error", nameof(error));
+
             IsSuccess = isSuccess;
             Error = error;
         }
@@ -42,7 +48,8 @@
     }
 
 }
-public record Error(string Code, string Message)
+
+public record Error(string Code, string Message, ErrorType Type)
 {
-    public static Error None() => new(string.Empty, string.Empty);
+    public static Error None() => new(string.Empty, string.Empty, ErrorType.Validation);
 }

@@ -14,6 +14,11 @@
 
         public static Result Success() => new(true, Error.None());
         public static Result Fail(Error error) => new(false, error);
+
+        public TOut Match<TOut>(Func<TOut> onSuccess, Func<Error, TOut> onFailure)
+        {
+            return IsSuccess ? onSuccess() : onFailure(Error);
+        }
     }
 
     public class Result<T> : Result
@@ -27,6 +32,13 @@
 
         public static Result<T> Success(T value) => new(true, value, Error.None());
         public static new Result<T> Fail(Error error) => new(false, default, error);
+
+        // This method is a boundary adapter between Domaine / Application layers and HTTP endpoints 
+        // so we can wrap the erros in problem details etc ...
+        public TOut Match<TOut>(Func<T, TOut> onSuccess, Func<Error, TOut> onFailure)
+        {
+            return IsSuccess ? onSuccess(Value!) : onFailure(Error);
+        }
     }
 
 }

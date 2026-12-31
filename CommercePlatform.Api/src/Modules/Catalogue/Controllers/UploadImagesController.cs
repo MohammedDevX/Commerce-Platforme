@@ -31,7 +31,7 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             CancellationToken ct)
         {
             await using Stream content = request.File.OpenReadStream();
-            AddProductImageCommand command = new(
+            var command = new AddProductImageCommand(
                 id,
                 content,
                 request.File.FileName,
@@ -40,10 +40,15 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             );
 
             var result = await _uploadImageHandler.Handle(command, ct);
-            if (result.IsFailure)
-                return result.ToActionResult();
 
-            return Ok();
+            return result.Match<ActionResult>(
+                () => Ok(),
+                err => err.Code switch
+                {
+                    "Product.NotFound" => NotFound(new { err.Code, err.Message }),
+                    "Product.Images.MaxReached" => Conflict(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpGet("{id}")]
@@ -52,7 +57,13 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var request = new GetProductImageByIdRequest(id);
             var result = await _getProductImageHandler.HandleAsync(request, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                url => Ok(url),
+                err => err.Code switch
+                {
+                    "ProductImage.NotFound" => NotFound(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpDelete("{id}")]
@@ -61,7 +72,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new DeleteProductImageCommand(id, dto.ImageId);
             var result = await _deleteImageHandler.HandleAsync(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Product.NotFound" or "ProductImage.NotFound" => NotFound(new { err.Code, err.Message }),
+                    "ProductImage.PrimaryCannotBeDeleted" => Conflict(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
     }
 }

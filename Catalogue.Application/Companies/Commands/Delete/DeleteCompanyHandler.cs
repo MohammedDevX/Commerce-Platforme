@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 
 namespace Catalogue.Application.Companies.Commands.Delete
 {
@@ -20,7 +20,7 @@ namespace Catalogue.Application.Companies.Commands.Delete
         {
             var company = await _companyRepository.GetCompanyByIdAsync(command.Id, ct);
             if (company is null)
-                return Result.Fail(ApplicationErrors.NotFound("Company", command.Id));
+                return Result.Fail(CompanyErrors.NotFound);
 
             _companyRepository.Delete(company);
 
@@ -30,3 +30,5 @@ namespace Catalogue.Application.Companies.Commands.Delete
         }
     }
 }
+
+

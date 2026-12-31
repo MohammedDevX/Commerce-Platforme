@@ -1,4 +1,5 @@
 ﻿using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 using Catalogue.Domaine.Enums;
 
 namespace Catalogue.Domaine.Entities
@@ -44,7 +45,7 @@ namespace Catalogue.Domaine.Entities
         public Result Activate()
         {
             if (Status is CompanyStatus.Active)
-                return Result.Fail(new Error("Company.AlreadyActivated", "The company is already activated"));
+                return Result.Fail(CompanyErrors.AlreadyActivated);
 
             Status = CompanyStatus.Active;
             return Result.Success();
@@ -53,7 +54,7 @@ namespace Catalogue.Domaine.Entities
         public Result Deactivate()
         {
             if (Status is CompanyStatus.Inactive)
-                return Result.Fail(new Error("Company.AlreadyDeactivated", "The company is already deactivated"));
+                return Result.Fail(CompanyErrors.AlreadyDeactivated);
 
             Status = CompanyStatus.Inactive;
             return Result.Success();
@@ -62,7 +63,7 @@ namespace Catalogue.Domaine.Entities
         private static Result ValidateName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
-                return Result.Fail(new Error("Company.Name.Required", "Company Name cannot be empty, null or contain only spaces"));
+                return Result.Fail(CompanyErrors.NameRequired);
 
             return Result.Success();
         }

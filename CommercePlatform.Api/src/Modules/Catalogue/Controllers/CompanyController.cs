@@ -43,7 +43,9 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var query = new GetCompanyByIdQuery(id);
             var result = await _getCompanyByIdHandler.Handle(query, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                company => Ok(company),
+                err => NotFound(new { err.Code, err.Message }));
         }
 
         [HttpGet]
@@ -52,7 +54,10 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             CancellationToken ct)
         {
             var result = await _getCompaniesHandler.Handle(query, ct);
-            return result.ToActionResult();
+
+            return result.Match<ActionResult>(
+                companies => Ok(companies),
+                err => BadRequest(new { err.Code, err.Message }));
         }
 
         [HttpPost]
@@ -60,10 +65,10 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         {
             var command = new CreateCompanyCommand(dto.Name);
             var result = await _createCompanyHandler.Handle(command, ct);
-            if (result.IsFailure)
-                return result.ToActionResult().Result;
 
-            return CreatedAtAction(nameof(GetCompanyById), new { id = result.Value!.Id }, result.Value);
+            return result.Match<ActionResult>(
+                company => CreatedAtAction(nameof(GetCompanyById), new { id = company.Id }, company),
+                err => BadRequest(new { err.Code, err.Message }));
         }
 
         [HttpPut("{id}")]
@@ -72,7 +77,13 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new UpdateCompanyCommand(id, dto.Name);
             var result = await _updateCompanyHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpPatch("{id}/deactivate")]
@@ -81,7 +92,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new DeactivateCompanyCommand(id);
             var result = await _deactivateCompanyHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
+                    "Company.AlreadyDeactivated" => Conflict(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpPatch("{id}/activate")]
@@ -90,7 +108,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new ActivateCompanyCommand(id);
             var result = await _activateCompanyHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
+                    "Company.AlreadyActivated" => Conflict(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
     }
 }

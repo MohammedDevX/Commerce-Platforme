@@ -1,6 +1,6 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 
 namespace Catalogue.Application.Products.Queries.GetProductById
 {
@@ -17,9 +17,11 @@ namespace Catalogue.Application.Products.Queries.GetProductById
         {
             var product = await _productQueries.GetByIdAsync(query.Id, ct);
             if (product is null)
-                return Result<ProductDetailsDto>.Fail(ApplicationErrors.NotFound("Product", query.Id));
+                return Result<ProductDetailsDto>.Fail(ProductErrors.NotFound);
 
             return Result<ProductDetailsDto>.Success(product);
         }
     }
 }
+
+

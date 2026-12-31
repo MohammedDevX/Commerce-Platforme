@@ -46,10 +46,12 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductDetailsDto>> GetProductById(Guid id, CancellationToken ct)
         {
-            GetProductByIdQuery query = new(id);
+            var query = new GetProductByIdQuery(id);
             var result = await _getProductByIdHandler.Handle(query, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                product => Ok(product),
+                err => NotFound(new { err.Code, err.Message }));
         }
 
         [HttpGet]
@@ -58,7 +60,10 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             CancellationToken ct)
         {
             var result = await _getProductsHandler.Handle(query, ct);
-            return result.ToActionResult();
+
+            return result.Match<ActionResult>(
+                products => Ok(products),
+                err => BadRequest(new { err.Code, err.Message }));
         }
 
         [HttpPost]
@@ -66,10 +71,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
         {
             var command = new CreateProductCommand(dto.CompanyId, dto.Name, dto.Description, dto.BrandId);
             var result = await _createProductHandler.Handle(command, ct);
-            if (result.IsFailure)
-                return result.ToActionResult().Result;
 
-            return CreatedAtAction(nameof(GetProductById), new { result.Value!.Id }, result.Value);
+            return result.Match<ActionResult>(
+                product => CreatedAtAction(nameof(GetProductById), new { product.Id }, product),
+                err => err.Code switch
+                {
+                    "Company.NotFound" => NotFound(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpPatch("{productId}/primary-image")]
@@ -78,7 +87,13 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new SetPrimaryImageCommand(productId, dto.ImageId);
             var result = await _setPrimaryImageHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Product.NotFound" or "ProductImage.NotFound" => NotFound(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpPut("{id}")]
@@ -87,7 +102,13 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new UpdateProductCommand(id, dto.CompanyId, dto.Name, dto.Description, dto.BrandId);
             var result = await _updateProductHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Product.NotFound" or "Company.NotFound" => NotFound(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpPatch("{id}/deactivate")]
@@ -96,7 +117,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new DesactivateProductCommand(id);
             var result = await _desactivateProductHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Product.NotFound" => NotFound(new { err.Code, err.Message }),
+                    "Product.AlreadyInactive" => Conflict(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
 
         [HttpPatch("{id}/activate")]
@@ -105,7 +133,14 @@ namespace CommercePlatform.Api.src.Modules.Catalogue.Controllers
             var command = new ActivateProductCommand(id);
             var result = await _activateProductHandler.Handle(command, ct);
 
-            return result.ToActionResult();
+            return result.Match<ActionResult>(
+                () => NoContent(),
+                err => err.Code switch
+                {
+                    "Product.NotFound" => NotFound(new { err.Code, err.Message }),
+                    "Product.AlreadyActivated" => Conflict(new { err.Code, err.Message }),
+                    _ => BadRequest(new { err.Code, err.Message })
+                });
         }
     }
 }

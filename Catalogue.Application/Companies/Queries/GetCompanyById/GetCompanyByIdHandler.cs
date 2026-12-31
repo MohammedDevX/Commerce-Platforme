@@ -1,6 +1,6 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 
 namespace Catalogue.Application.Companies.Queries.GetCompanyById
 {
@@ -17,9 +17,11 @@ namespace Catalogue.Application.Companies.Queries.GetCompanyById
         {
             var company = await _companyQueries.GetCompanyByIdAsync(query.Id, ct);
             if (company is null)
-                return Result<CompanyDetailsDto>.Fail(ApplicationErrors.NotFound("Company", query.Id));
+                return Result<CompanyDetailsDto>.Fail(CompanyErrors.NotFound);
 
             return Result<CompanyDetailsDto>.Success(company);
         }
     }
 }
+
+

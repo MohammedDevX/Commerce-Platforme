@@ -4,8 +4,10 @@ using Catalogue.Application.Common.Abstractions.Storage;
 using Catalogue.Application.Common.Files;
 using Catalogue.Application.Common.Generators;
 using Catalogue.Application.Common.IO;
-using Catalogue.Application.Common.Results;
+using Catalogue.Application.Common.Errors;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
+using AppProductImageErrors = Catalogue.Application.Common.Errors.ProductImageErrors;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
 {
@@ -29,7 +31,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
             if (product is null)
-                return Result.Fail(ApplicationErrors.NotFound("Product", command.ProductId));
+                return Result.Fail(ProductErrors.NotFound);
 
             string fileExtension = Path.GetExtension(command.FileName).ToLowerInvariant();
 
@@ -38,9 +40,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
             {
                 if (!_fileSignatureDefinitions.TryGetSignatureDefinition(fileExtension, out var definition) ||
                     definition is null)
-                    return Result.Fail(ApplicationErrors.Validation(
-                        "ProductImage.Extension.Unsupported",
-                        "The current extension does not have a validated signature"));
+                    return Result.Fail(AppProductImageErrors.UnsupportedExtension);
 
                 header = await StreamHeaderReader.ReadPrefixAsync(
                     command.Content, command.FileName, definition, ct);
@@ -50,7 +50,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
             {
-                return Result.Fail(ApplicationErrors.Validation("ProductImage.Validation.Invalid", ex.Message));
+                return Result.Fail(AppProductImageErrors.InvalidImage);
             }
 
             string fileKey = FileKeyGenerator.Generate(product.Id, command.FileName);
@@ -77,3 +77,5 @@ namespace Catalogue.Application.Products.Commands.ProductImage.AddImage
         }
     }
 }
+
+

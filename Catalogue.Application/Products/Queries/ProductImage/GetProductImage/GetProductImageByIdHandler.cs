@@ -1,7 +1,9 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
 using Catalogue.Application.Common.Abstractions.Storage;
-using Catalogue.Application.Common.Results;
+using Catalogue.Application.Common.Errors;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
+using AppProductImageErrors = Catalogue.Application.Common.Errors.ProductImageErrors;
 
 namespace Catalogue.Application.Products.Queries.ProductImage.GetProductImage
 {
@@ -14,14 +16,15 @@ namespace Catalogue.Application.Products.Queries.ProductImage.GetProductImage
         {
             var image = await productImageQuery.GetByIdAsync(request.ImageId, ct);
             if (image is null)
-                return Result<string>.Fail(ApplicationErrors.NotFound("ProductImage", request.ImageId));
+                return Result<string>.Fail(Catalogue.Domaine.Entities.Errors.ProductImageErrors.NotFound);
 
             string presignedUrl = await readable.GetAccessUrlAsync(image.FileKey, ct);
             if (string.IsNullOrWhiteSpace(presignedUrl))
-                return Result<string>.Fail(
-                    ApplicationErrors.Validation("ProductImage.PresignedUrl.Invalid", "Presigned url format is invalid"));
+                return Result<string>.Fail(AppProductImageErrors.InvalidPresignedUrl);
 
             return Result<string>.Success(presignedUrl);
         }
     }
 }
+
+

@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 using Catalogue.Domaine.Entities;
 
 namespace Catalogue.Application.Products.Commands.Create
@@ -25,7 +25,7 @@ namespace Catalogue.Application.Products.Commands.Create
         {
             var isCompanyExists = await _companyRepository.ExistsAsync(command.companyId, ct);
             if (!isCompanyExists)
-                return Result<CreateProductResponseDto>.Fail(ApplicationErrors.NotFound("Company", command.companyId));
+                return Result<CreateProductResponseDto>.Fail(CompanyErrors.NotFound);
 
             var result = Product.Create(command.companyId, command.name, command.description, command.brandId);
             if (result.IsFailure)
@@ -44,3 +44,5 @@ namespace Catalogue.Application.Products.Commands.Create
         }
     }
 }
+
+

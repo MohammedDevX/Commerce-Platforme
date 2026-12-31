@@ -6,18 +6,15 @@ using CommercePlatform.Api.src.Dtos.Responses;
 
 namespace Catalogue.Application.Companies.Command.Create
 {
-    public class CreateCompanyHandler
+    public class CreateCompanyHandler(ICompanyRepository companyRepository, IUnitOfWork unitOfWork)
     {
-        private readonly ICompanyRepository _companyRepository;
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICompanyRepository _companyRepository = companyRepository;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-        public CreateCompanyHandler(ICompanyRepository companyRepository, IUnitOfWork unitOfWork)
-        {
-            _companyRepository = companyRepository;
-            _unitOfWork = unitOfWork;
-        }
-
-        public async Task<Result<CreateCompanyResponseDto>> Handle(CreateCompanyCommand command, CancellationToken ct)
+        public async Task<Result<CreateCompanyResponseDto>> Handle(
+            CreateCompanyCommand command, 
+            CancellationToken ct
+        )
         {
             var result = Company.Create(command.Name);
             if (result.IsFailure)
@@ -27,7 +24,8 @@ namespace Catalogue.Application.Companies.Command.Create
             _companyRepository.Add(company, ct);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            return Result<CreateCompanyResponseDto>.Success(new CreateCompanyResponseDto(company.Id, company.Name));
+            return Result<CreateCompanyResponseDto>
+                .Success(new CreateCompanyResponseDto(company.Id, company.Name));
         }
     }
 }

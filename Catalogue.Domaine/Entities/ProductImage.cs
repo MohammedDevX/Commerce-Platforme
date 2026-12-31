@@ -1,4 +1,5 @@
 ﻿using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 
 namespace Catalogue.Domaine.Entities
 {
@@ -29,16 +30,16 @@ namespace Catalogue.Domaine.Entities
         public static Result<ProductImage> Create(Guid productId, string fileKey, string contentType, bool isPrimary, long size)
         {
             if (productId == Guid.Empty)
-                return Result<ProductImage>.Fail(new Error("ProductImage.ProductId.Empty", "ProductId is required"));
+                return Result<ProductImage>.Fail(ProductImageErrors.ProductIdEmpty);
 
             if (string.IsNullOrWhiteSpace(fileKey))
-                return Result<ProductImage>.Fail(new Error("ProductImage.FileKey.Required", "File key is required"));
+                return Result<ProductImage>.Fail(ProductImageErrors.FileKeyRequired);
 
             if (string.IsNullOrWhiteSpace(contentType))
-                return Result<ProductImage>.Fail(new Error("ProductImage.ContentType.Required", "Content type is required"));
+                return Result<ProductImage>.Fail(ProductImageErrors.ContentTypeRequired);
 
             if (size <= 0)
-                return Result<ProductImage>.Fail(new Error("ProductImage.Size.Invalid", "Size must be greater than zero"));
+                return Result<ProductImage>.Fail(ProductImageErrors.InvalidSize);
 
             return Result<ProductImage>.Success(new ProductImage(productId, fileKey, contentType, isPrimary, size));
         }

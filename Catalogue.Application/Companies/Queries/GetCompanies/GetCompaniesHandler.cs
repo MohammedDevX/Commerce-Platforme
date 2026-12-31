@@ -1,6 +1,6 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence.Queries;
+using Catalogue.Application.Common.Errors;
 using Catalogue.Application.Common.Models;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
 
 namespace Catalogue.Application.Companies.Queries.GetCompanies
@@ -17,12 +17,10 @@ namespace Catalogue.Application.Companies.Queries.GetCompanies
         public async Task<Result<PageResult<CompanyListItemDto>>> Handle(GetCompaniesQuery query, CancellationToken ct)
         {
             if (query.pageNumber <= 0)
-                return Result<PageResult<CompanyListItemDto>>.Fail(
-                    ApplicationErrors.Validation("GetCompanies.PageNumber.Invalid", $"Invalid argument {nameof(query.pageNumber)}"));
+                return Result<PageResult<CompanyListItemDto>>.Fail(GetCompaniesErrors.InvalidPageNumber);
 
             if (query.pageSize <= 0 || query.pageSize > 100)
-                return Result<PageResult<CompanyListItemDto>>.Fail(
-                    ApplicationErrors.Validation("GetCompanies.PageSize.Invalid", $"Invalid argument {nameof(query.pageSize)}"));
+                return Result<PageResult<CompanyListItemDto>>.Fail(GetCompaniesErrors.InvalidPageSize);
 
             var result = await _companyQueries.GetCompaniesAsync(query.pageSize, query.pageNumber, ct);
             var totalCount = await _companyQueries.GetTotalAsync(ct);
@@ -32,3 +30,4 @@ namespace Catalogue.Application.Companies.Queries.GetCompanies
         }
     }
 }
+

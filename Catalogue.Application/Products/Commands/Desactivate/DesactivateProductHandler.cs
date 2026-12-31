@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 
 namespace Catalogue.Application.Products.Commands.Desactivate
 {
@@ -20,7 +20,7 @@ namespace Catalogue.Application.Products.Commands.Desactivate
         {
             var product = await _productRepository.GetProductByIdAsync(command.Id, ct);
             if (product is null)
-                return Result.Fail(ApplicationErrors.NotFound("Product", command.Id));
+                return Result.Fail(ProductErrors.NotFound);
 
             var result = product.DesactivateProduct();
             if (result.IsFailure)
@@ -32,3 +32,5 @@ namespace Catalogue.Application.Products.Commands.Desactivate
         }
     }
 }
+
+

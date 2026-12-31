@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 
 namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
 {
@@ -20,7 +20,7 @@ namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
         {
             var product = await _productRepository.GetProductByIdWithImages(command.ProductId, ct);
             if (product is null)
-                return Result.Fail(ApplicationErrors.NotFound("Product", command.ProductId));
+                return Result.Fail(ProductErrors.NotFound);
 
             var result = product.SetPrimaryImage(command.ProductImageId);
             if (result.IsFailure)
@@ -32,3 +32,5 @@ namespace Catalogue.Application.Products.Commands.ProductImage.SetPrimaryImage
         }
     }
 }
+
+

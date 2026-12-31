@@ -1,7 +1,7 @@
 ﻿using Catalogue.Application.Common.Abstractions.Persistence;
 using Catalogue.Application.Common.Abstractions.Persistence.Repositories;
-using Catalogue.Application.Common.Results;
 using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 using Catalogue.Domaine.Entities.ValueObjects;
 
 namespace Catalogue.Application.ProductVariants.Commands.Create
@@ -26,22 +26,20 @@ namespace Catalogue.Application.ProductVariants.Commands.Create
             }
             catch (ArgumentException ex)
             {
-                return Result.Fail(ApplicationErrors.Validation("ProductVariant.Input.Invalid", ex.Message));
+                return Result.Fail(ProductVariantErrors.InvalidInput);
             }
 
             // Here we fetched the product from DB without using AsNoTracking() because the product should
             // be tracked because he is the responsible of adding the variant in DB
             var product = await _productRepository.GetProductByIdAsync(command.ProductId, ct);
             if (product is null)
-                return Result.Fail(ApplicationErrors.NotFound("Product", command.ProductId));
+                return Result.Fail(ProductErrors.NotFound);
 
             var variantExisting = await _productVariantRepository.
                 ExistsSkuForProductAsync(sku.SKU, product.Id, ct);
 
             if (variantExisting)
-                return Result.Fail(ApplicationErrors.Conflict(
-                    "ProductVariant.Sku.Conflict",
-                    $"Variant with SKU {command.Sku} already exists in product with id {product.Id}"));
+                return Result.Fail(ProductVariantErrors.SkuConflict);
 
             var result = product.AddProductVariant(price, sku);
             if (result.IsFailure)
@@ -54,3 +52,5 @@ namespace Catalogue.Application.ProductVariants.Commands.Create
         }
     }
 }
+
+

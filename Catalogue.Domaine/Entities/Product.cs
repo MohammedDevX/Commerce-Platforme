@@ -1,4 +1,5 @@
 ﻿using Catalogue.Domaine.Common.Results;
+using Catalogue.Domaine.Entities.Errors;
 using Catalogue.Domaine.Entities.ValueObjects;
 using Catalogue.Domaine.Enums;
 
@@ -40,10 +41,10 @@ namespace Catalogue.Domaine.Entities
         public static Result<Product> Create(Guid companyId, string productName, string description, Guid brandId)
         {
             if (companyId == Guid.Empty)
-                return Result<Product>.Fail(new Error("Product.CompanyId.Empty", "CompanyId cannot be empty"));
+                return Result<Product>.Fail(ProductErrors.CompanyIdEmpty);
 
             if (brandId == Guid.Empty)
-                return Result<Product>.Fail(new Error("Product.BrandId.Empty", "BrandId cannot be empty"));
+                return Result<Product>.Fail(ProductErrors.BrandIdEmpty);
 
             var nameValidation = ValidateName(productName);
             if (nameValidation.IsFailure)
@@ -59,10 +60,10 @@ namespace Catalogue.Domaine.Entities
         public Result Update(Guid companyId, string name, string description, Guid brandId)
         {
             if (companyId == Guid.Empty)
-                return Result.Fail(new Error("Product.CompanyId.Empty", "CompanyId is not valid"));
+                return Result.Fail(ProductErrors.CompanyIdEmpty);
 
             if (brandId == Guid.Empty)
-                return Result.Fail(new Error("Product.BrandId.Empty", "BrandId is not valid"));
+                return Result.Fail(ProductErrors.BrandIdEmpty);
 
             var nameValidation = ValidateName(name);
             if (nameValidation.IsFailure)
@@ -83,7 +84,7 @@ namespace Catalogue.Domaine.Entities
         public Result ActivateProduct()
         {
             if (Status is ProductStatus.Activate)
-                return Result.Fail(new Error("Product.AlreadyActivated", "The product is already activated"));
+                return Result.Fail(ProductErrors.AlreadyActivated);
 
             Status = ProductStatus.Activate;
             return Result.Success();
@@ -92,7 +93,7 @@ namespace Catalogue.Domaine.Entities
         public Result DesactivateProduct()
         {
             if (Status is ProductStatus.Inactivate)
-                return Result.Fail(new Error("Product.AlreadyInactive", "The product is already inactive"));
+                return Result.Fail(ProductErrors.AlreadyInactive);
 
             Status = ProductStatus.Inactivate;
             return Result.Success();
@@ -101,7 +102,7 @@ namespace Catalogue.Domaine.Entities
         public Result AddProductVariant(Money price, Sku sku)
         {
             if (Status is ProductStatus.Inactivate)
-                return Result.Fail(new Error("Product.Inactive", "Cannot add variant to an inactive product"));
+                return Result.Fail(ProductErrors.Inactive);
 
             var variantResult = ProductVariant.Create(Id, price, sku);
             if (variantResult.IsFailure)
@@ -114,7 +115,7 @@ namespace Catalogue.Domaine.Entities
         public Result AddImage(string fileKey, string type, long size)
         {
             if (_images.Count >= MaxImages)
-                return Result.Fail(new Error("Product.Images.MaxReached", "Product cannot have more than 5 images"));
+                return Result.Fail(ProductErrors.MaxImagesReached);
 
             bool isPrimary = !_images.Any(i => i.IsPrimary);
             var imageResult = ProductImage.Create(Id, fileKey, type, isPrimary, size);
@@ -129,7 +130,7 @@ namespace Catalogue.Domaine.Entities
         {
             var image = _images.SingleOrDefault(i => i.Id == imageId);
             if (image is null)
-                return Result.Fail(new Error("ProductImage.NotFound", $"Product image with id '{imageId}' was not found"));
+                return Result.Fail(ProductImageErrors.NotFound);
 
             if (image.IsPrimary)
                 return Result.Success();
@@ -147,10 +148,10 @@ namespace Catalogue.Domaine.Entities
         {
             var image = _images.FirstOrDefault(i => i.Id == imageId);
             if (image is null)
-                return Result<string>.Fail(new Error("ProductImage.NotFound", $"Product image with id '{imageId}' was not found"));
+                return Result<string>.Fail(ProductImageErrors.NotFound);
 
             if (image.IsPrimary)
-                return Result<string>.Fail(new Error("ProductImage.PrimaryCannotBeDeleted", $"You can't delete primary image with id : {imageId}"));
+                return Result<string>.Fail(ProductImageErrors.PrimaryCannotBeDeleted);
 
             _images.Remove(image);
             return Result<string>.Success(image.FileKey);
@@ -159,7 +160,7 @@ namespace Catalogue.Domaine.Entities
         private static Result ValidateName(string productName)
         {
             if (string.IsNullOrWhiteSpace(productName))
-                return Result.Fail(new Error("Product.Name.Required", "Product Name cannot be empty, null or contain only spaces"));
+                return Result.Fail(ProductErrors.NameRequired);
 
             return Result.Success();
         }
@@ -167,9 +168,10 @@ namespace Catalogue.Domaine.Entities
         private static Result ValidateDescription(string description)
         {
             if (string.IsNullOrWhiteSpace(description))
-                return Result.Fail(new Error("Product.Description.Required", "Description cannot be empty, null or contain only spaces"));
+                return Result.Fail(ProductErrors.DescriptionRequired);
 
             return Result.Success();
         }
     }
 }
+
